@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">Command Center</string>
+    <string name="command_title">BAMUNANIKA COMMAND CENTER</string>
+    <string name="command_subtitle">SECURITY OPERATIONS • BAMUNANIKA • KATABI • ENTEBBE</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="nav_profile">Profile</string>
+    <string name="nav_wall">Wall</string>
+    <string name="nav_cctv">CCTV</string>
+    <string name="nav_map">Live Map</string>
+    <string name="cd_shield_logo">Bamunanika Command Center Shield</string>
+    <string name="cd_sos_alert">Send Emergency SOS Alert</string>
+    <string name="cd_center_map">Center Map on Tracked Units</string>
+</resources>

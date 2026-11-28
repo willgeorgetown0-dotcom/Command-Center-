@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BAMUNANIKA COMMAND CENTER — v6.6 PROFILE MAIN — PHONE + 100M AUTO SYNC</title>
+<meta name="theme-color" content="#070D1A">
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;background:#070D1A;color:#fff;font-family:Inter,system-ui,Arial,sans-serif;padding-bottom:90px}input,select,textarea{font-family:inherit}
+.header{position:sticky;top:0;z-index:100;background:#0A1220;border-bottom:1px solid rgba(255,255,255,.08);padding:14px 18px;display:flex;justify-content:space-between;align-items:center}
+.header-left{display:flex;gap:14px;align-items:center}.shield{width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,#FFC107,#FF8F00);display:grid;place-items:center;font-size:22px;font-weight:900;color:#000;cursor:pointer;user-select:none}
+.header h1{margin:0;font-size:20px}.header p{margin:3px 0 0;font-size:11px;letter-spacing:2px;color:#8A99B0}
+.live-badge{background:#FF1744;color:#fff;font-size:11px;font-weight:900;padding:8px 14px;border-radius:20px;display:flex;gap:6px;align-items:center}.live-dot{width:8px;height:8px;background:#fff;border-radius:50%;animation:blink 1s infinite}@keyframes blink{50%{opacity:.3}}
+.pill{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);padding:8px 12px;border-radius:20px;font-size:12px;font-weight:700}.pill.green{color:#00E676}.pill.gold{color:#FFC107}
+.wrap{max-width:1400px;margin:0 auto;padding:16px}.wall{display:grid;grid-template-columns:300px 1fr 320px;gap:16px;align-items:start}
+@media(max-width:1000px){.wall{grid-template-columns:1fr}}
+.card{background:#0D1524;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:16px;margin-bottom:14px}.card-title{font-size:13px;font-weight:900;letter-spacing:1.2px;margin:0 0 12px;display:flex;gap:8px;align-items:center}.card-title.gold{color:#FFC107}.card-title.cyan{color:#00D4FF}.card-title.red{color:#FF5252}.small{font-size:12.5px;color:#8A99B0;line-height:1.6}.small b{color:#fff}
+.person{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06);align-items:center}.avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:13px;flex:0 0 38px}.avatar.green{background:#00C853}.avatar.gold{background:#FFC107;color:#000}.avatar.blue{background:#2563EB}.status{margin-left:auto;font-size:10px;font-weight:800;padding:4px 8px;border-radius:20px}.status.live{background:rgba(0,230,118,.15);color:#00E676}.status.patrol{background:rgba(255,193,7,.15);color:#FFC107}.status.off{background:rgba(255,255,255,.08);color:#8A99B0}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:12px}.stat label{font-size:10px;color:#8A99B0;font-weight:700}.stat strong{font-size:20px;display:block;margin:4px 0}.stat span{font-size:11px;color:#64748B}
+.cctv-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:600px){.cctv-grid{grid-template-columns:1fr}}
+.cam{background:#000;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.1);position:relative}.cam video,.cam img{width:100%;height:165px;object-fit:cover;background:#111;display:block}.cam-top{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between}.cam-label{background:rgba(0,0,0,.7);padding:5px 9px;border-radius:999px;font-size:11px;font-weight:800}.cam-live{background:#FF1744;padding:4px 8px;border-radius:999px;font-size:10px;font-weight:900}.cam-bottom{padding:10px 12px;background:#0A101D}.cam-bottom b{font-size:13px}.cam-bottom span{font-size:11px;color:#8A99B0}
+.field{margin-bottom:11px}.field label{font-size:12px;font-weight:700;color:#CBD5E1;display:block;margin-bottom:6px}.input{width:100%;padding:13px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:#070C16;color:#fff;font-size:14px;outline:none}.input:focus{border-color:#00D4FF}.row{display:flex;gap:10px}.row>*{flex:1}
+.btn{width:100%;padding:14px;border:0;border-radius:13px;font-weight:800;font-size:13.5px;cursor:pointer;margin-top:8px}.btn-gold{background:linear-gradient(135deg,#FFC107,#FF8F00);color:#000}.btn-cyan{background:linear-gradient(135deg,#00D4FF,#2563EB);color:#fff}.btn-red{background:linear-gradient(135deg,#FF1744,#D50000);color:#fff}.btn-dark{background:#1A2636;color:#fff;border:1px solid rgba(255,255,255,.1)}.btn-sm{padding:9px;font-size:12px}
+.badge{display:inline-block;padding:5px 10px;border-radius:999px;font-size:11px;font-weight:800}.badge-green{background:rgba(0,200,83,.15);color:#00E676}.badge-amber{background:rgba(255,193,7,.15);color:#FFC107}.badge-red{background:rgba(255,23,68,.15);color:#FF5252}.badge-blue{background:rgba(0,212,255,.15);color:#00D4FF}
+.item{background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:12px;margin-bottom:9px}.code{font-family:monospace;background:#000;border:1px dashed rgba(255,193,7,.6);color:#FFC107;border-radius:10px;padding:10px;text-align:center;font-size:16px;font-weight:800;margin:8px 0}.divider{height:1px;background:rgba(255,255,255,.08);margin:13px 0}.feed-item{padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px}.feed-item small{display:block;color:#64748B;font-size:11px}
+.nav{position:fixed;left:12px;right:12px;bottom:12px;z-index:100;background:rgba(9,14,24,.97);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:6px;display:flex;gap:6px}.nav button{flex:1;background:transparent;border:0;color:#8A99B0;font-size:11.5px;font-weight:800;padding:12px 4px;border-radius:13px;cursor:pointer}.nav button.active{background:linear-gradient(135deg,#FFC107,#00D4FF);color:#000}
+.page{display:none}.page.active{display:block}.hidden{display:none!important}
+#liveMap{height:360px;width:100%;border-radius:14px;border:1px solid rgba(255,255,255,.12);z-index:1}.leaflet-container{background:#0A1A2E!important}.map-dot{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:11px;color:#fff;border:2px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.5)}.map-dot.green{background:#00C853}.map-dot.gold{background:#FFC107;color:#000}.map-dot.grey{background:#64748B}.trail-btn{font-size:11px;padding:5px 9px;border-radius:20px;border:1px solid rgba(255,255,255,.15);background:#1A2636;color:#fff;cursor:pointer}
+.lock-banner{background:rgba(255,23,68,.12);border:1px solid rgba(255,23,68,.4);border-radius:12px;padding:10px;text-align:center;font-size:12px;font-weight:800;color:#FF8A80;margin-bottom:12px}
+.perm-banner{background:rgba(255,193,7,.12);border:1px solid rgba(255,193,7,.5);border-radius:12px;padding:12px;margin-bottom:12px;font-size:13px;line-height:1.5}.perm-banner b{color:#FFC107}
+.nearby-card{border:2px solid #00E676!important;background:linear-gradient(180deg,rgba(0,230,118,.08),rgba(0,0,0,.2))!important}
+.nearby-item{border:1px solid rgba(0,230,118,.4);background:rgba(0,230,118,.08)}
+.ip-card{border:2px solid #00D4FF!important}
+</style>
+</head>
+<body>
+<div class="header"><div class="header-left"><div class="shield" id="secretLogo">B</div><div><h1>BAMUNANIKA COMMAND CENTER</h1><p>SECURITY OPERATIONS • BAMUNANIKA • KATABI • ENTEBBE</p></div></div><div style="display:flex;gap:10px;align-items:center"><span class="pill green" id="headerStatus">● SYSTEM LIVE</span><span class="pill gold" id="headerUser">NOT LOGGED IN</span><span class="live-badge"><span class="live-dot"></span> LIVE</span></div></div>
+<div class="wrap">
+<section id="view-auth" class="page active"><div style="max-width:560px;margin:20px auto"><div class="card" style="text-align:center"><div class="shield" style="margin:0 auto 12px;width:64px;height:64px;font-size:30px">B</div><h1 style="font-size:24px;margin:0">Bamunanika Command Center</h1><p class="small" style="margin-top:8px">Heavy Core v6.6 PROFILE MAIN • Firebase v9-command • Login Required</p><div class="lock-banner">🔒 LOCKED — YOU MUST LOGIN FIRST TO SEE PROFILE / WALL / CCTV / MAP</div><div id="authStatus" style="margin-top:12px"></div><p class="small" id="syncText">Connecting to Firebase Cloud...</p><p class="small" id="debugText" style="color:#FFC107"></p></div>
+<div class="card"><p class="card-title gold">● REGISTER — REQUEST ACCESS</p><div class="field"><label>Full Name *</label><input class="input" id="fName" placeholder="John Kato"></div><div class="row"><div class="field"><label>Phone *</label><input class="input" id="fPhone" placeholder="0759482885"></div><div class="field"><label>NIN *</label><input class="input" id="fNin" placeholder="CMxxxxxxxx"></div></div><div class="row"><div class="field"><label>Zone *</label><select class="input" id="fZone"><option value="">Select Zone</option><option>Bamunanika</option><option>Katabi</option><option>Entebbe</option><option>Other</option></select></div><div class="field"><label>Role *</label><select class="input" id="fRole"><option value="">Select Role</option><option>Guard</option><option>Resident</option><option>Leader</option><option>Commander</option></select></div></div><div class="field"><label>4-Digit PIN *</label><input class="input" id="fPin" type="password" maxlength="4" placeholder="••••"></div><button class="btn btn-gold" onclick="Core.register()">SUBMIT FOR APPROVAL</button><p class="small" id="regHint"></p></div>
+<div class="card"><p class="card-title cyan">● ACTIVATION CODE</p><div class="field"><label>Code</label><input class="input" id="fCode" placeholder="BAMA-XXXX-XXXX" style="text-transform:uppercase"></div><button class="btn btn-cyan" onclick="Core.activate()">ACTIVATE</button></div>
+<div class="card"><p class="card-title white">● LOGIN</p><div class="field"><label>Phone</label><input class="input" id="fLoginPhone" placeholder="0759482885"></div><div class="field"><label>PIN</label><input class="input" id="fLoginPin" type="password" placeholder="••••"></div><button class="btn btn-gold" onclick="Core.login()">LOGIN TO PROFILE</button></div>
+<div id="hiddenCommanderBox" class="card" style="border-color:rgba(255,23,68,.6);display:none"><p class="card-title red">● COMMANDER</p><div class="field"><label>Master PIN</label><input class="input" id="fCmdPin" type="password" placeholder="••••" autocomplete="off"></div><button class="btn btn-red" id="commanderBtn" onclick="EmergencyCommander()" style="border:2px solid #FFC107">OPEN CONSOLE</button><p class="small" id="cmdDebug" style="color:#FFC107"></p><p class="small" id="attemptText" style="color:#FF5252"></p></div>
+</div></section>
+<section id="view-profile" class="page">
+<div style="max-width:600px;margin:0 auto">
+<div class="card" style="text-align:center">
+<div class="avatar green" id="profileAvatar" style="width:70px;height:70px;font-size:24px;margin:0 auto 12px">--</div>
+<h2 id="profileName" style="margin:0">--</h2>
+<p class="small" id="profileRoleLine">--</p>
+<div id="profileBox2" class="small" style="margin-top:10px"></div>
+<span class="badge badge-green" id="profileStatusBadge">LOGGED IN</span>
+</div>
+<div class="card"><p class="card-title gold">📱 PERMISSIONS — TAP ONCE AFTER LOGIN</p><div class="perm-banner"><b>⚠️ If Camera / Mic / GPS not working:</b><br>1. Host on HTTPS (Netlify) — NOT file://<br>2. In AppsGeyser, use Website / URL app, turn ON Camera + Mic + Location<br>3. On phone: App info → Permissions → Allow all<br>4. Tap below → Tap <b>ALLOW</b> on every popup</div><button class="btn btn-gold" onclick="requestAllPermissions()">✅ ALLOW CAMERA + MIC + GPS NOW</button><p class="small" id="permStatus">Not checked yet.</p><p class="small" id="httpsStatusProfile"></p></div>
+<div class="card">
+<p class="card-title gold">● MY COMMAND CENTER</p>
+<p class="small">Tap one to open. You must be logged in.</p>
+<button class="btn btn-gold" onclick="Core.openPage('view-wall')">📺 COMMAND WALL — CCTV + SOS + Incidents</button>
+<button class="btn btn-cyan" onclick="Core.openPage('view-wall'); setTimeout(()=>{document.getElementById('myCamPreview')?.scrollIntoView({behavior:'smooth'})},300)">📱 MY CCTV — Start My Camera</button>
+<button class="btn btn-cyan" onclick="Core.openPage('view-wall'); setTimeout(()=>{if(window.LiveMap) LiveMap.init(); document.getElementById('liveMap')?.scrollIntoView({behavior:'smooth'})},300)">📍 LIVE MAP — See All Members</button>
+<button class="btn btn-dark" onclick="Core.logout()">🔒 SECURE LOGOUT — Lock All Pages</button>
+</div>
+<div class="card">
+<p class="card-title white">ℹ️ MY INFO</p>
+<div id="profileDetails" class="small"></div>
+</div>
+<div class="card"><p class="card-title white">👤 MY PROFILE</p><div id="profileBox" class="small">Not logged in</div></div>
+</div>
+</section>
+<section id="view-wall" class="page"><div class="wall">
+<div class="col-left">
+<div class="card"><p class="card-title white">👥 PERSONNEL TRACKING</p><div id="personnelList"><div class="person"><div class="avatar green">JK</div><div><b>John Kato</b><br><span>Gate 1 — Bamunanika</span></div><span class="status live">LIVE</span></div><div class="person"><div class="avatar gold">DO</div><div><b>David Okello</b><br><span>Market — Katabi</span></div><span class="status patrol">PATROL</span></div><div class="person"><div class="avatar blue">GA</div><div><b>Grace Achieng</b><br><span>Airport Rd — Entebbe</span></div><span class="status live">LIVE</span></div></div><div id="livePersonnelExtra"></div><button class="btn btn-dark btn-sm" onclick="Core.getLocation()">UPDATE MY LOCATION</button><p class="small" id="locHint"></p></div>
+<div class="card"><p class="card-title cyan">📍 LIVE MAP — ALL MEMBERS • MOVING DOTS + TRAIL</p>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font-size:13px">🟢 LIVE — <span id="mapLiveCount">0</span> TRACKED</b><button class="btn btn-cyan btn-sm" style="width:auto;padding:7px 12px;margin:0" onclick="LiveMap.centerOnAll()">CENTER MAP</button></div>
+<div id="liveMap"></div>
+<div class="small" style="margin-top:8px"><span style="color:#00E676">● Green = LIVE</span> &nbsp; <span style="color:#FFC107">● Gold = Patrol</span> &nbsp; <span style="color:#8A99B0">● Grey = Offline</span><br>Last Update: <b id="mapLastUpdate" style="color:#fff">--</b> • Distance: <b id="mapDist" style="color:#00E676">--</b><br>Trail: Colored line shows where each member walked. Tap member below to show/hide his trail.</div>
+<div id="mapMemberList" style="margin-top:10px"></div>
+<div class="row"><button class="btn btn-dark btn-sm" onclick="LiveMap.showAllTrails()">SHOW ALL TRAILS</button><button class="btn btn-dark btn-sm" onclick="LiveMap.hideAllTrails()">HIDE ALL</button></div>
+</div>
+<div class="card" style="border-color:rgba(255,23,68,.35)"><p class="card-title red">🚨 SOS ALERTS</p><div id="sosBox"><b>No Active SOS</b><br><span class="small">All units safe.</span></div><button class="btn btn-red btn-sm" onclick="Core.sos()">🚨 SEND SOS NOW</button><button class="btn btn-dark btn-sm" onclick="Core.testSOS()">SOS DRILL</button><button class="btn btn-dark btn-sm" onclick="Core.clearAlert()">CLEAR ALERT (Commander)</button></div>
+<div class="card"><p class="card-title gold">⛽ FUEL LOG</p><div class="stat-grid"><div class="stat"><label>Today</label><strong>42 L</strong><span>UGX 210,000</span></div><div class="stat"><label>This Week</label><strong>186 L</strong><span>UGX 930,000</span></div></div><div class="row"><div class="field"><label>Litres</label><input class="input" id="fLitres" type="number" placeholder="0"></div><div class="field"><label>Cost UGX</label><input class="input" id="fCost" type="number" placeholder="0"></div></div><div class="field"><label>Vehicle</label><input class="input" id="fVehicle" placeholder="Vehicle / Boda / Generator"></div><button class="btn btn-cyan btn-sm" onclick="Core.addFuel()">LOG FUEL</button><div id="fuelList" class="small" style="margin-top:10px"></div></div>
+<div class="card"><p class="card-title gold">📢 COMMANDER BROADCAST</p><div class="field"><label>Message To All</label><input class="input" id="bMsg" placeholder="All guards report to Gate 1"></div><button class="btn btn-gold btn-sm" onclick="Core.broadcast()">TRANSMIT TO ALL</button><div id="broadcastList" style="margin-top:10px"></div></div>
+</div>
+<div class="col-center">
+<div class="card nearby-card"><p class="card-title cyan">📡 NEARBY AUTO-SYNC — 100m • CCTV AUTO-CONNECT TO COMMANDER</p>
+<p class="small">When a Guard phone is <b style="color:#00E676">within 100m</b> of you, his CCTV <b style="color:#fff">auto-connects</b> — live feed goes straight to Commander, no tap needed. Uses GPS + IP/Peer ID.</p>
+<div class="row"><div class="field"><label>Auto-Sync Range</label><select class="input" id="syncRange"><option value="100">100m — Near (default)</option><option value="50">50m — Very Near</option><option value="200">200m — Wide</option><option value="500">500m — Area</option></select></div><div class="field"><label>Auto-Sync</label><select class="input" id="autoSyncToggle"><option value="ON">ON — Auto Connect</option><option value="OFF">OFF — Manual Only</option></select></div></div>
+<div class="stat-grid"><div class="stat"><label>Nearby Phones</label><strong id="nearbyCount" style="color:#00E676">0</strong><span>Within range</span></div><div class="stat"><label>Auto-Connected</label><strong id="autoConnectedCount" style="color:#00D4FF">0</strong><span>Live feeds</span></div></div>
+<div id="nearbyList" style="margin-top:10px"><p class="small">No phone within 100m yet. Guard must: Login → ALLOW GPS → START LIVE CCTV → Walk within 100m.</p></div>
+<div class="row"><button class="btn btn-cyan btn-sm" onclick="NearbySync.scanNow()">🔍 SCAN NOW — Find Phones Near Me</button><button class="btn btn-dark btn-sm" onclick="NearbySync.stopAll()">STOP AUTO-SYNC</button></div>
+<p class="small" id="nearbyStatus" style="margin-top:8px;color:#00E676">Auto-sync: Waiting for GPS...</p>
+</div>
+<div class="card ip-card"><p class="card-title cyan">🎥 REAL CCTV — IP / WIFI CAMERA — ADD BY IP</p>
+<p class="small"><b style="color:#fff">Add any real WiFi camera:</b><br>• MJPEG: <code>http://192.168.1.64/mjpeg</code><br>• HLS: <code>http://192.168.1.64:8888/cam.m3u8</code><br>• ESP32-CAM: <code>http://192.168.1.100:81/stream</code><br>• <b style="color:#FF5252">RTSP does NOT play in browser</b> — use MediaMTX to get HLS, then paste HLS here.</p>
+<div class="field"><label>Camera Name *</label><input class="input" id="ipCamName" placeholder="Gate 1 — Real CCTV"></div>
+<div class="row"><div class="field"><label>Camera IP *</label><input class="input" id="ipCamIp" placeholder="192.168.1.64"></div><div class="field"><label>Location / Zone</label><input class="input" id="ipCamZone" placeholder="Gate 1 — Bamunanika"></div></div>
+<div class="field"><label>Stream URL * — MJPEG or HLS (not RTSP)</label><input class="input" id="ipCamUrl" placeholder="http://192.168.1.64:80/mjpeg"></div>
+<div class="row"><div class="field"><label>Type</label><select class="input" id="ipCamType"><option value="mjpeg">MJPEG / HTTP — Image (Best for phone)</option><option value="hls">HLS / .m3u8 — Video</option><option value="image">JPEG Snapshot — Refresh</option></select></div><div class="field"><label>Username (optional)</label><input class="input" id="ipCamUser" placeholder="admin"></div></div>
+<div class="field"><label>Password (optional)</label><input class="input" id="ipCamPass" type="password" placeholder="camera password"></div>
+<button class="btn btn-cyan" onclick="IPCam.add()">➕ ADD REAL IP CAMERA — SYNC TO COMMANDER</button>
+<button class="btn btn-dark btn-sm" onclick="IPCam.scanWifi()">📶 SCAN MY WIFI — Find My IP / Subnet</button>
+<p class="small" id="ipCamHint" style="color:#FFC107;margin-top:8px"></p>
+<div id="ipCamList" style="margin-top:10px"></div>
+</div>
+<div class="card"><div style="display:flex;justify-content:space-between"><p class="card-title cyan" style="margin:0">📹 CCTV WALL — LIVE FEEDS</p><span class="badge badge-green" id="cctvCountBadge">0 LIVE</span></div><p class="small" style="margin-top:8px">Guard taps START → Appears here automatically. Commander taps WATCH. <b>Or if within 100m, auto-connects.</b></p><div id="autoCCTVList"></div><div id="ipCamWall"></div>
+<div class="cctv-grid" style="margin-top:12px">
+<div class="cam"><video id="remoteCam1" autoplay playsinline></video><div class="cam-top"><span class="cam-label">CAM 01 — Gate 1</span><span class="cam-live hidden" id="live1">LIVE</span></div><div class="cam-bottom"><b>Gate 1 — Bamunanika</b><br><span id="cam1Info">Waiting...</span></div></div>
+<div class="cam"><video id="remoteCam2" autoplay playsinline></video><div class="cam-top"><span class="cam-label">CAM 02 — Market</span><span class="cam-live hidden" id="live2">LIVE</span></div><div class="cam-bottom"><b>Market — Bamunanika</b><br><span id="cam2Info">Waiting...</span></div></div>
+<div class="cam"><video id="remoteCam3" autoplay playsinline></video><div class="cam-top"><span class="cam-label">CAM 03 — Entebbe Rd</span><span class="cam-live hidden" id="live3">LIVE</span></div><div class="cam-bottom"><b>Airport Rd — Entebbe</b><br><span id="cam3Info">Waiting...</span></div></div>
+<div class="cam"><video id="remoteCam4" autoplay playsinline></video><div class="cam-top"><span class="cam-label">CAM 04 — Gate 2</span><span class="cam-live hidden" id="live4">LIVE</span></div><div class="cam-bottom"><b>Gate 2 — Bamunanika</b><br><span id="cam4Info">Waiting...</span></div></div>
+<div class="cam"><video id="remoteCam5" autoplay playsinline></video><div class="cam-top"><span class="cam-label">CAM 05 — Home 12</span><span class="cam-live hidden" id="live5">LIVE</span></div><div class="cam-bottom"><b>Home 12 — Bamunanika</b><br><span id="cam5Info">Waiting...</span></div></div>
+<div class="cam"><video id="remoteCam6" autoplay playsinline></video><div class="cam-top"><span class="cam-label">CAM 06 — Lake Side</span><span class="cam-live hidden" id="live6">LIVE</span></div><div class="cam-bottom"><b>Lake Side — Entebbe</b><br><span id="cam6Info">Waiting...</span></div></div>
+</div><p class="small" style="margin-top:10px">Tap video for fullscreen. Works anywhere with internet.</p></div>
+<div class="card" style="border-color:rgba(0,212,255,.4)"><p class="card-title cyan">📱 MY PHONE IS CCTV — GO LIVE</p>
+<!-- ADDED ONLY - HTTPS CHECK + FALLBACK - NOTHING ELSE CHANGED IN THIS CARD -->
+<div id="httpsWarn" style="display:none;background:rgba(255,23,68,.15);border:1px solid #FF5252;border-radius:12px;padding:12px;font-size:13px;line-height:1.5;margin-bottom:10px"><b style="color:#FF5252">⚠️ YOU ARE ON FILE MODE — CAMERA WILL NEVER WORK HERE</b><br>Your address is: <span id="currentUrl"></span><br><br>Camera needs <b>https://</b><br>1. Host this file on Netlify Drop → get https:// link<br>2. In AppsGeyser → Create App from <b>Website / URL</b> (NOT HTML File)<br>3. Rebuild APK, reinstall<br><br>Use fallback below for now:</div>
+<p class="small" id="httpsStatus"></p>
+<button class="btn btn-gold" onclick="document.getElementById('fileCamInput').click()">📸 TAKE PHOTO WITH PHONE CAMERA APP (Works on FILE mode)</button>
+<input type="file" id="fileCamInput" accept="image/*" capture="environment" style="display:none" onchange="var f=this.files[0]; if(f){ var u=URL.createObjectURL(f); var pv=document.getElementById('myCamPreview'); if(pv){ pv.srcObject=null; pv.poster=u; } var st=document.getElementById('cctvStatus'); if(st) st.innerHTML='<b style=color:#00E676>PHOTO TAKEN — '+f.name+'</b><br>For LIVE video, you MUST use https:// version'; alert('Photo taken. For LIVE video, host on https:// and use Website App.'); }">
+<button class="btn btn-dark btn-sm" onclick="document.getElementById('fileVideoInput').click()">🎥 RECORD VIDEO WITH PHONE CAMERA APP (Works on FILE mode)</button>
+<input type="file" id="fileVideoInput" accept="video/*" capture="environment" style="display:none" onchange="var f=this.files[0]; if(f){ alert('Video recorded: '+f.name+' — For LIVE video, use https:// version'); }">
+<!-- END ADDED ONLY -->
+<div class="stat-grid"><div class="stat"><label>My CCTV ID</label><strong id="myPeerId" style="font-size:14px">OFFLINE</strong><span>Auto-shared to Cloud</span></div><div class="stat"><label>Signal</label><strong id="cctvSignal" style="font-size:16px;color:#FF5252">OFFLINE</strong><span>Not broadcasting</span></div></div><div class="cam" style="margin-top:12px"><video id="myCamPreview" autoplay playsinline muted></video><div class="cam-top"><span class="cam-label">MY CAMERA — PREVIEW</span><span class="cam-live hidden" id="myLiveBadge">LIVE</span></div><div class="cam-bottom"><span id="cctvStatus">Status: OFFLINE — Tap START</span></div></div><div class="field" style="margin-top:12px"><label>Camera</label><select class="input" id="camMode"><option value="environment">Back Camera — Gate / Area</option><option value="user">Front Camera — Face</option></select></div><div class="field"><label>What Are You Guarding?</label><input class="input" id="camLocationLabel" placeholder="Gate 1 - Bamunanika"></div><div class="row"><button class="btn btn-red" onclick="CCTV.start()">START LIVE CCTV</button><button class="btn btn-dark" onclick="CCTV.stop()">STOP</button></div><div class="row"><button class="btn btn-cyan btn-sm" onclick="CCTV.switchCamera()">SWITCH CAMERA</button><button class="btn btn-dark btn-sm" onclick="CCTV.toggleMic()">MIC: <span id="micState">OFF</span></button></div><p class="small" id="cctvPermHint" style="color:#FFC107;margin-top:8px"></p><p class="small" id="myIpText" style="color:#8A99B0">My IP / Peer: --</p></div>
+<div class="card"><p class="card-title gold">📝 INCIDENT REPORT</p><div class="row"><div class="field"><label>Type</label><select class="input" id="iType"><option>Theft</option><option>Intruder</option><option>Fire</option><option>Medical</option><option>Suspicious Person</option><option>Other</option></select></div><div class="field"><label>Severity</label><select class="input" id="iSeverity"><option>LOW</option><option>MEDIUM</option><option>HIGH - URGENT</option></select></div></div><div class="field"><label>Description + Exact Location</label><textarea class="input" id="iDesc" placeholder="What happened? Where?"></textarea></div><button class="btn btn-red btn-sm" onclick="Core.addIncident()">SUBMIT INCIDENT — SYNC TO ALL</button><div id="incidentList" style="margin-top:10px"></div></div>
+<div class="card"><p class="card-title gold">👤 GUEST CHECK-IN</p><div class="field"><label>Guest Name</label><input class="input" id="gName" placeholder="Guest name"></div><div class="row"><div class="field"><label>Phone</label><input class="input" id="gPhone" placeholder="Guest phone"></div><div class="field"><label>Purpose</label><input class="input" id="gPurpose" placeholder="Visiting / Delivery"></div></div><button class="btn btn-gold btn-sm" onclick="Core.addGuest()">CHECK IN GUEST</button><div id="guestList" style="margin-top:10px"></div></div>
+</div>
+<div class="col-right">
+<div class="card" style="border-color:rgba(255,193,7,.35)"><p class="card-title gold">✅ APPROVALS — COMMANDER ONLY</p><div class="stat-grid"><div class="stat"><label>Pending</label><strong id="cPending" style="color:#FFC107">0</strong></div><div class="stat"><label>Approved</label><strong id="cApproved" style="color:#00E676">0</strong></div></div><div class="divider"></div><b style="font-size:13px">Pending Queue</b><div id="pendingList" style="margin-top:8px"></div><div class="divider"></div><b style="font-size:13px">Approved Registry</b><div id="approvedList" style="margin-top:8px"></div><div class="divider"></div><b style="font-size:13px">Rejected</b><div id="rejectedList" style="margin-top:8px"></div></div>
+<div class="card"><p class="card-title red">⚠️ LIVE INCIDENTS</p><div id="wallFeed"><p class="small">No incidents — All zones nominal.</p></div><div class="divider"></div><p class="card-title white" style="font-size:12px">📋 AUDIT TRAIL</p><div id="auditLog" style="max-height:220px;overflow:auto"></div></div>
+<div class="card"><p class="card-title white">👤 MY PROFILE</p><div id="profileBox" class="small">Not logged in</div><button class="btn btn-dark btn-sm" onclick="Core.logout()">SECURE LOGOUT</button></div>
+<div class="card"><p class="card-title white">ℹ️ SYSTEM</p><p class="small"><b style="color:#fff">BAMUNANIKA COMMAND WALL v6.6 PROFILE MAIN</b><br>Firebase v9-command • WebRTC CCTV<br>Live Map + Trail • Heavy Core<br>Commander: 256759482885<br>Design: LOCKED — No Change</p></div>
+</div>
+</div></section>
+</div>
+<nav class="nav" id="bottomNav" style="display:none"><button id="nav-profile" class="active" onclick="Core.openPage('view-profile',this)">PROFILE</button><button id="nav-wall" onclick="Core.openPage('view-wall',this)">COMMAND WALL</button><button onclick="Core.openPage('view-wall',this)">MY CCTV</button><button onclick="Core.openPage('view-wall',this)">LIVE MAP</button></nav>
+<script>
+// ADDED ONLY - HTTPS DETECTOR - NOTHING ELSE CHANGED
+(function(){
+function checkHttps(){
+try{
+var url=location.href;
+var el=document.getElementById('currentUrl'); if(el) el.innerText=url;
+var warn=document.getElementById('httpsWarn'); var st=document.getElementById('httpsStatus'); var st2=document.getElementById('httpsStatusProfile');
+var isHttps = (location.protocol==='https:' || location.hostname==='localhost' || location.hostname==='127.0.0.1');
+var isFile = (location.protocol==='file:' || url.indexOf('content://')===0 || url.indexOf('content:')===0 || location.protocol==='content:');
+if(!isHttps || isFile){
+if(warn) warn.style.display='block';
+var msg='<b style="color:#FF5252">❌ Current: '+url+' — NOT HTTPS → Live Camera blocked by Android</b><br><span style="color:#FFC107">Fix: Host on Netlify (https://) + AppsGeyser Website App</span>';
+if(st) st.innerHTML=msg;
+if(st2) st2.innerHTML=msg;
+} else {
+var ok='<b style="color:#00E676">✅ HTTPS OK — '+url+' — Live Camera can work</b>';
+if(st) st.innerHTML=ok;
+if(st2) st2.innerHTML=ok;
+}
+}catch(e){}
+}
+setTimeout(checkHttps,500);
+window.checkHttps=checkHttps;
+})();
+// END ADDED ONLY
+</script>
+<script>
+// ===== PHONE PERMISSIONS FIX =====
+window._permStream=null;
+async function requestAllPermissions(){
+var st=document.getElementById('permStatus'); if(st) st.innerHTML='<b style="color:#FFC107">Asking for permissions — Tap ALLOW on each popup...</b>';
+var results=[];
+// ADDED ONLY - Show HTTPS reason first if on file mode
+if(location.protocol!=='https:' && location.hostname!=='localhost'){
+results.push('⚠️ YOU ARE ON FILE MODE ('+location.protocol+') — Live Camera will ALWAYS say NotAllowedError here. Host on https:// first. Use PHOTO fallback below for now.');
+}
+try{
+if(!navigator.geolocation) results.push('GPS: NOT SUPPORTED');
+else{ await new Promise((res,rej)=>{ navigator.geolocation.getCurrentPosition(()=>res(),(e)=>rej(e),{timeout:10000,enableHighAccuracy:true}); }); results.push('GPS: ✅ ALLOWED'); }
+}catch(e){ results.push('GPS: ❌ DENIED — Go to App info → Permissions → Location → Allow all the time.'); }
+try{
+if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) results.push('Camera: NOT SUPPORTED in this WebView — Rebuild in AppsGeyser with Camera ON + HTTPS');
+else{ var s=await navigator.mediaDevices.getUserMedia({video:true,audio:true}); window._permStream=s; var pv=document.getElementById('myCamPreview'); if(pv){ pv.srcObject=s; pv.play(); } results.push('Camera + Mic: ✅ ALLOWED'); setTimeout(()=>{ try{ s.getTracks().forEach(t=>t.stop()); if(pv) pv.srcObject=null; }catch(e){} },1500); }
+}catch(e){ var msg=(e&&e.name)||''; if(msg==='NotAllowedError') results.push('Camera/Mic: ❌ DENIED (NotAllowedError) — You are on '+location.protocol+' FILE mode. Live camera NEEDS https://. Host on Netlify + Use Website App. OR use PHOTO fallback.'); else results.push('Camera/Mic: ❌ '+(e.message||msg)+' — Rebuild APK with permissions ON + HTTPS'); }
+if(st) st.innerHTML=results.join('<br>');
+var hint=document.getElementById('cctvPermHint'); if(hint) hint.innerHTML=results.join('<br>');
+alert(results.join('\n\n')); return results;
+}
+window.requestAllPermissions=requestAllPermissions;
+function permDeniedMessage(kind, e){
+if(kind==='camera') return 'CAMERA BLOCKED.\n\nYou are on: '+location.href+'\n\nIf it says content:// or file:// → Live camera will NEVER work here.\n\nFIX:\n1. Host on Netlify → https://\n2. AppsGeyser → Create App from Website / URL (NOT HTML File)\n3. Rebuild APK, reinstall\n4. Tap ALLOW CAMERA + MIC + GPS NOW\n\nFor now use 📸 TAKE PHOTO fallback.\n\nError: '+(e&&e.name||e&&e.message||e);
+if(kind==='gps') return 'GPS BLOCKED.\n\n1. Turn ON Location in phone Settings\n2. App info → Permissions → Location → Allow all the time\n\nError: '+(e&&e.message||e&&e.code||e);
+return 'Permission blocked: '+(e&&e.message||e);
+}
+window.permDeniedMessage=permDeniedMessage;
+</script>
+<script>
+let logoTaps=0, logoTimer=null, commanderAttempts=0, commanderLockedUntil=0;
+function initSecretLogo(){
+var logo=document.getElementById('secretLogo'); if(!logo) return;
+logo.addEventListener('click', function(){
+logoTaps++; clearTimeout(logoTimer); logoTimer=setTimeout(()=>{logoTaps=0;},2000);
+if(logoTaps>=5){
+logoTaps=0; var box=document.getElementById('hiddenCommanderBox');
+if(box){
+if(box.style.display==='none'||box.style.display===''){ box.style.display='block'; box.scrollIntoView({behavior:'smooth'}); setTimeout(()=>{ if(box) box.style.display='none'; },30000); }
+else box.style.display='none';
+}
+}
+});
+}
+setTimeout(initSecretLogo,500);
+function isCommanderLocked(){ if(Date.now()<commanderLockedUntil){ var left=Math.ceil((commanderLockedUntil-Date.now())/1000); var t=document.getElementById('attemptText'); if(t) t.innerText='LOCKED — Try again in '+left+' seconds'; return true; } return false; }
+function wrongCommanderAttempt(){ commanderAttempts++; var t=document.getElementById('attemptText'); if(commanderAttempts>=3){ commanderLockedUntil=Date.now()+60000; commanderAttempts=0; if(t) t.innerText='TOO MANY WRONG — Locked 60 seconds'; alert('TOO MANY WRONG ATTEMPTS — Locked 60 seconds'); } else { if(t) t.innerText='Wrong PIN — Attempt '+commanderAttempts+'/3'; } }
+window.isCommanderLocked=isCommanderLocked; window.wrongCommanderAttempt=wrongCommanderAttempt;
+window.COMMANDER_PIN_SECRET='7391';
+function EmergencyCommander(){
+var pin=document.getElementById('fCmdPin')?document.getElementById('fCmdPin').value.trim():'';
+if(window.isCommanderLocked && window.isCommanderLocked()) return;
+if(pin !== window.COMMANDER_PIN_SECRET){ if(window.wrongCommanderAttempt) window.wrongCommanderAttempt(); return; }
+try{
+var cmd={id:'U256759482885',name:'Commander',phone:'256759482885',nin:'COMMANDER-001',zone:'Bamunanika',role:'Commander',pin:window.COMMANDER_PIN_SECRET,status:'APPROVED',code:'BAMA-CMD-2026',createdDisplay:new Date().toLocaleString(),verifiedBy:'SYSTEM',lastLat:null,lastLng:null,lastSeen:''};
+localStorage.setItem('BAMA_SESSION_V6', JSON.stringify(cmd));
+var raw=localStorage.getItem('BAMA_FINAL_V6'); var db=raw?JSON.parse(raw):{users:[],guests:[],incidents:[],fuels:[],broadcasts:[],audit:[],alerts:[],liveCameras:{}};
+if(!db.users) db.users=[]; if(!db.users.find(u=>u.phone==='256759482885')) db.users.push(cmd);
+localStorage.setItem('BAMA_FINAL_V6', JSON.stringify(db));
+var box=document.getElementById('hiddenCommanderBox'); if(box) box.style.display='none';
+alert('COMMANDER CONSOLE OPEN — v6.6 PROFILE MAIN');
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active')); document.getElementById('view-profile').classList.add('active');
+var h=document.getElementById('headerUser'); if(h) h.innerText='COMMANDER • COMMANDER';
+var nav=document.getElementById('bottomNav'); if(nav) nav.style.display='flex';
+var av=document.getElementById('profileAvatar'); if(av) av.innerText='CO';
+var pn=document.getElementById('profileName'); if(pn) pn.innerText='Commander';
+var pr=document.getElementById('profileRoleLine'); if(pr) pr.innerText='Commander • Bamunanika';
+var pb=document.getElementById('profileBox2'); if(pb) pb.innerHTML='Phone: 256759482885<br>Code: BAMA-CMD-2026<br>Status: APPROVED';
+var pd=document.getElementById('profileDetails'); if(pd) pd.innerHTML='<b style="color:#fff">Name:</b> Commander<br><b style="color:#fff">Phone:</b> 256759482885<br><b style="color:#fff">Role:</b> Commander<br><b style="color:#fff">Zone:</b> Bamunanika<br><b style="color:#fff">NIN:</b> COMMANDER-001<br><b style="color:#fff">Code:</b> BAMA-CMD-2026';
+var pbox=document.getElementById('profileBox'); if(pbox) pbox.innerHTML='<b style="color:#fff">Commander</b><br>Phone: 256759482885<br>Role: Commander<br>Zone: Bamunanika<br>Status: APPROVED<br>Code: BAMA-CMD-2026';
+window.scrollTo(0,0); setTimeout(()=>{ if(window.LiveMap) LiveMap.init(); },600);
+}catch(e){ alert('Emergency Error: '+e.message); }
+}
+window.EmergencyCommander=EmergencyCommander;
+setTimeout(function(){
+if(!window.Core || !window.Core.commanderLogin){
+window.Core=window.Core||{};
+window.Core.commanderLogin=function(){ if(window.isCommanderLocked && window.isCommanderLocked()) return; var el=document.getElementById('fCmdPin'); var pin=el?el.value.trim():''; if(pin!==window.COMMANDER_PIN_SECRET){ if(window.wrongCommanderAttempt) window.wrongCommanderAttempt(); alert('WRONG PIN'); return; } EmergencyCommander(); };
+window.Core.navigate=function(viewId,btn){ window.Core.openPage(viewId,btn); };
+window.Core.openPage=function(viewId,btn){ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active')); document.getElementById(viewId).classList.add('active'); window.scrollTo(0,0); };
+window.Core.logout=function(){ localStorage.removeItem('BAMA_SESSION_V6'); location.reload(); };
+window.Core.register=function(){ alert('Core loading — Reload with internet.'); }; window.Core.login=function(){ alert('Core loading — Reload with internet.'); }; window.Core.activate=function(){ alert('Core loading — Reload with internet.'); };
+}
+var s=null; try{ s=JSON.parse(localStorage.getItem('BAMA_SESSION_V6')||'null'); }catch(e){}
+if(!s){ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active')); document.getElementById('view-auth').classList.add('active'); var nn=document.getElementById('bottomNav'); if(nn) nn.style.display='none'; }
+},600);
+</script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, doc, setDoc, addDoc, deleteDoc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const APP_SECRET = "BAMA-2026-SECRET-9K7M-2X4Q";
+const firebaseConfig = {
+apiKey: "AIzaSyDTnGK_nxfUlNhVvLiLc_FmVt3DYuYyv7s",
+authDomain: "v9-command.firebaseapp.com",
+databaseURL: "https://v9-command-default-rtdb.europe-west1.firebasedatabase.app",
+projectId: "v9-command",
+storageBucket: "v9-command.firebasestorage.app",
+messagingSenderId: "447077998648",
+appId: "1:447077998648:android:827c66b48f90b3aa8386cd"
+};
+let dbCloud=null, cloudReady=false, firebaseAuth=null, authReady=false;
+try{
+const app=initializeApp(firebaseConfig);
+dbCloud=getFirestore(app);
+firebaseAuth=getAuth(app);
+signInAnonymously(firebaseAuth).then(()=>{ authReady=true; cloudReady=true; const st=document.getElementById('syncText'); if(st) st.innerText='Cloud Sync: SECURE — v9-command Connected'; }).catch(e=>{ console.log('Anon Auth failed',e); const st=document.getElementById('syncText'); if(st) st.innerText='Cloud: Enable Anonymous Auth in Firebase Console'; });
+onAuthStateChanged(firebaseAuth,(u)=>{ if(u){ authReady=true; cloudReady=true; } });
+}catch(e){ console.log('Firebase init failed — LOCAL MODE',e); cloudReady=false; }
+const COMMANDER_PIN='7391';
+const COMMANDER_PHONE='256759482885'; const CENTER={lat:0.3476,lng:32.5825};
+const DB_KEY='BAMA_FINAL_V6'; const SESSION_KEY='BAMA_SESSION_V6'; const TRAIL_KEY='BAMA_TRAIL_V6';
+let _savedSession=null; try{ _savedSession=JSON.parse(localStorage.getItem(SESSION_KEY)||'null'); if(_savedSession && _savedSession.status!=='APPROVED') _savedSession=null; }catch(e){ _savedSession=null; }
+if(!_savedSession){ localStorage.removeItem('BAMA_SESSION_V6'); sessionStorage.removeItem('BAMA_SESSION_V6'); }
+let db=loadLocal(); if(!db.ipCameras) db.ipCameras=[]; let session=_savedSession; let trails=loadTrails();
+function loadLocal(){ try{ const r=localStorage.getItem(DB_KEY); if(r) return JSON.parse(r);}catch(e){} return {users:[],guests:[],incidents:[],fuels:[],broadcasts:[],audit:[],alerts:[],liveCameras:{},ipCameras:[]}; }
+function loadTrails(){ try{ return JSON.parse(localStorage.getItem(TRAIL_KEY)||'{}'); }catch(e){ return {}; } }
+function persistLocal(){ try{ localStorage.setItem(DB_KEY,JSON.stringify(db)); if(session) localStorage.setItem(SESSION_KEY,JSON.stringify(session)); else localStorage.removeItem(SESSION_KEY); localStorage.setItem(TRAIL_KEY,JSON.stringify(trails)); }catch(e){} }
+function now(){ return new Date().toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}); }
+function genCode(phone){ const last4=String(phone||'').replace(/\D/g,'').slice(-4).padStart(4,'0'); return 'BAMA-'+last4+'-'+Math.floor(1000+Math.random()*9000)+''+Math.floor(10+Math.random()*89); }
+function normalize(p){ return String(p||'').replace(/\s+/g,'').trim(); }
+function isCommander(){ return session && session.role==='Commander' && session.phone===COMMANDER_PHONE; }
+function haversine(a,b,c,d){ const R=6371000; const dLat=(c-a)*Math.PI/180; const dLon=(d-b)*Math.PI/180; const x=Math.sin(dLat/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(dLon/2)**2; return R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x)); }
+async function cloudSet(col,id,data){ if(!cloudReady) return; try{ await setDoc(doc(dbCloud,col,id),{...data,_token:APP_SECRET,updatedAt:serverTimestamp()},{merge:true}); }catch(e){} }
+async function cloudAdd(col,data){ if(!cloudReady) return; try{ await addDoc(collection(dbCloud,col),{...data,_token:APP_SECRET,createdAt:serverTimestamp(),display:now()}); }catch(e){} }
+async function cloudLog(action,detail,actor){ if(!cloudReady) return; try{ await addDoc(collection(dbCloud,'audit'),{action,detail,actor:actor||(session?session.name:'System'),_token:APP_SECRET,createdAt:serverTimestamp(),display:now()}); }catch(e){} }
+function addToTrail(userId, lat, lng){ if(!trails[userId]) trails[userId]=[]; const last=trails[userId][trails[userId].length-1]; if(last && haversine(last[0],last[1],lat,lng) < 5) return; trails[userId].push([lat,lng,Date.now()]); if(trails[userId].length>300) trails[userId]=trails[userId].slice(-300); persistLocal(); }
+function lockApp(){ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active')); document.getElementById('view-auth').classList.add('active'); var n=document.getElementById('bottomNav'); if(n) n.style.display='none'; var h=document.getElementById('headerUser'); if(h) h.innerText='NOT LOGGED IN'; var box=document.getElementById('hiddenCommanderBox'); if(box) box.style.display='none'; ['view-wall','view-profile'].forEach(id=>{ var el=document.getElementById(id); if(el) el.style.display='none'; }); window.scrollTo(0,0); }
+function unlockApp(){ var n=document.getElementById('bottomNav'); if(n) n.style.display='flex'; ['view-wall','view-profile'].forEach(id=>{ var el=document.getElementById(id); if(el) el.style.display=''; }); }
+const Core={
+navigate(viewId,btn){ this.openPage(viewId,btn); },
+openPage(viewId,btn){
+if(viewId!=='view-auth' && !session){ alert('LOGIN REQUIRED — Please Login First'); lockApp(); return; }
+if(viewId==='view-auth' && session){ viewId='view-profile'; }
+if(viewId==='view-profile' && session){
+var av=document.getElementById('profileAvatar'); if(av) av.innerText=session.name.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase();
+var pn=document.getElementById('profileName'); if(pn) pn.innerText=session.name;
+var pr=document.getElementById('profileRoleLine'); if(pr) pr.innerText=session.role+' • '+session.zone;
+var pb=document.getElementById('profileBox2'); if(pb) pb.innerHTML='Phone: '+session.phone+'<br>Code: '+session.code+'<br>Status: '+session.status;
+var pd=document.getElementById('profileDetails'); if(pd) pd.innerHTML='<b style="color:#fff">Name:</b> '+session.name+'<br><b style="color:#fff">Phone:</b> '+session.phone+'<br><b style="color:#fff">Role:</b> '+session.role+'<br><b style="color:#fff">Zone:</b> '+session.zone+'<br><b style="color:#fff">NIN:</b> '+session.nin+'<br><b style="color:#fff">Code:</b> '+session.code;
+}
+unlockApp();
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.getElementById(viewId).classList.add('active');
+document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+if(btn) btn.classList.add('active');
+window.scrollTo(0,0);
+setTimeout(()=>{ if(window.LiveMap) LiveMap.init(); },300);
+},
+async register(){ const name=document.getElementById('fName').value.trim(); const phone=normalize(document.getElementById('fPhone').value); const nin=document.getElementById('fNin').value.trim().toUpperCase(); const zone=document.getElementById('fZone').value; const role=document.getElementById('fRole').value; const pin=document.getElementById('fPin').value.trim(); if(!name||!phone||!nin||!zone||!role||!pin) return alert('ALL FIELDS REQUIRED'); if(!/^\d{4}$/.test(pin)) return alert('PIN must be 4 digits'); const id='U'+phone; const user={id,name,phone,nin,zone,role,pin,status:'PENDING',code:'',createdDisplay:now(),verifiedBy:'',lastLat:null,lastLng:null,lastSeen:''}; const idx=db.users.findIndex(u=>u.phone===phone); if(idx>=0) db.users[idx]=user; else db.users.push(user); persistLocal(); await cloudSet('users',id,user); await cloudLog('REGISTRATION','New: '+name+' '+role+' '+zone, name); document.getElementById('regHint').innerHTML='<b style="color:#FFC107">SENT TO CLOUD — PENDING</b><br>Commander sees you instantly.'; alert('REGISTERED — CLOUD SYNCED\n'+name+'\nStatus: PENDING — Wait for Commander approval. You cannot see Profile until approved.'); this.render(); lockApp(); },
+async activate(){ const code=document.getElementById('fCode').value.trim().toUpperCase(); const user=db.users.find(u=>u.code===code && u.status==='APPROVED'); if(!user) return alert('INVALID CODE'); session=user; persistLocal(); this.render(); this.openPage('view-profile',document.getElementById('nav-profile')); alert('UNLOCKED — Welcome '+user.name); },
+async login(){ const phone=normalize(document.getElementById('fLoginPhone').value); const pin=document.getElementById('fLoginPin').value.trim(); const user=db.users.find(u=>u.phone===phone && u.pin===pin); if(!user) return alert('Wrong Phone or PIN'); if(user.status==='PENDING') return alert('PENDING — Wait for Commander approval. You cannot see Profile yet.'); if(user.status==='REJECTED') return alert('REJECTED — Contact Commander'); session=user; persistLocal(); await cloudLog('LOGIN','Login: '+user.name, user.name); this.render(); this.openPage('view-profile',document.getElementById('nav-profile')); alert('Welcome back '+user.name); },
+async commanderLogin(){
+try{
+if(window.isCommanderLocked && window.isCommanderLocked()) return;
+const el=document.getElementById('fCmdPin'); const pin=el?el.value.trim():'';
+const dbg=document.getElementById('cmdDebug'); if(dbg) dbg.innerText='Checking...';
+if(pin!==COMMANDER_PIN){ if(dbg) dbg.innerText='Wrong PIN'; if(window.wrongCommanderAttempt) window.wrongCommanderAttempt(); if(el) el.value=''; return; }
+let cmd=db.users.find(u=>u.phone===COMMANDER_PHONE);
+if(!cmd){ cmd={id:'U'+COMMANDER_PHONE,name:'Commander',phone:COMMANDER_PHONE,nin:'COMMANDER-001',zone:'Bamunanika',role:'Commander',pin:COMMANDER_PIN,status:'APPROVED',code:'BAMA-CMD-2026',createdDisplay:now(),verifiedBy:'SYSTEM',lastLat:null,lastLng:null,lastSeen:''}; db.users.push(cmd); persistLocal(); await cloudSet('users',cmd.id,cmd); }
+session=cmd; persistLocal(); await cloudLog('COMMANDER_LOGIN','Commander console opened','Commander'); var box=document.getElementById('hiddenCommanderBox'); if(box) box.style.display='none'; this.render(); this.openPage('view-profile',document.getElementById('nav-profile')); alert('COMMANDER CONSOLE OPEN — PROFILE MAIN');
+}catch(e){ console.log('Commander error',e); window.EmergencyCommander(); }
+},
+async logout(){ if(session) await cloudLog('LOGOUT','Logout: '+session.name, session.name); try{ CCTV.stop(); }catch(e){} session=null; localStorage.removeItem('BAMA_SESSION_V6'); sessionStorage.removeItem('BAMA_SESSION_V6'); persistLocal(); this.render(); var wall=document.getElementById('view-wall'); if(wall) wall.style.display='none'; lockApp(); alert('LOGGED OUT — All Pages Locked'); location.reload(); },
+async approveUser(id){ if(!isCommander()) return alert('COMMANDER ONLY'); const u=db.users.find(x=>x.id===id); if(!u) return; if(u.status==='APPROVED') return alert('Already approved: '+u.code); const code=genCode(u.phone); u.status='APPROVED'; u.code=code; u.verifiedBy='Commander'; persistLocal(); await cloudSet('users',u.id,{status:'APPROVED',code,verifiedBy:'Commander'}); await cloudLog('APPROVED','Approved '+u.name+' Code '+code,'Commander'); this.render(); alert('APPROVED — CLOUD SYNCED\n'+u.name+'\nCode: '+code); },
+async rejectUser(id){ if(!isCommander()) return alert('COMMANDER ONLY'); const reason=prompt('Reason:'); if(reason===null) return; const u=db.users.find(x=>x.id===id); u.status='REJECTED'; u.reason=reason; u.code=''; persistLocal(); await cloudSet('users',u.id,{status:'REJECTED',reason}); this.render(); },
+async removeUser(id){ if(!isCommander()) return alert('COMMANDER ONLY'); if(!confirm('Revoke?')) return; const u=db.users.find(x=>x.id===id); u.status='REJECTED'; u.reason='Revoked '+now(); u.code=''; persistLocal(); await cloudSet('users',u.id,{status:'REJECTED',reason:u.reason,code:''}); this.render(); },
+copyCode(c){ if(navigator.clipboard) navigator.clipboard.writeText(c); alert('Copied: '+c); },
+async sos(){ if(!session) return alert('LOGIN REQUIRED'); const a={title:'SOS ACTIVE — '+session.name,body:'Zone: '+session.zone+' • Operator: '+session.name,ts:now()}; db.alerts.unshift(a); persistLocal(); await cloudAdd('alerts',a); this.render(); alert('SOS SENT TO ALL — CLOUD'); },
+async testSOS(){ if(!isCommander()) return alert('COMMANDER ONLY'); const a={title:'SOS DRILL — TEST',body:'Training drill',ts:now()}; db.alerts.unshift(a); persistLocal(); await cloudAdd('alerts',a); this.render(); },
+async clearAlert(){ if(!isCommander()) return alert('COMMANDER ONLY'); db.alerts=[]; persistLocal(); this.render(); },
+async broadcast(){ if(!isCommander()) return alert('COMMANDER ONLY'); const m=document.getElementById('bMsg').value.trim(); if(!m) return alert('Enter message'); const b={text:m,ts:now(),by:'Commander'}; db.broadcasts.unshift(b); persistLocal(); await cloudAdd('broadcasts',b); this.render(); document.getElementById('bMsg').value=''; alert('BROADCAST SENT TO ALL'); },
+async addGuest(){ if(!session) return alert('LOGIN REQUIRED'); const n=document.getElementById('gName').value.trim(); if(!n) return alert('Guest name'); const g={name:n,phone:document.getElementById('gPhone').value.trim(),purpose:document.getElementById('gPurpose').value.trim(),by:session.name,ts:now()}; db.guests.unshift(g); persistLocal(); await cloudAdd('guests',g); this.render(); alert('Guest checked in: '+n); },
+async addIncident(){ if(!session) return alert('LOGIN REQUIRED'); const inc={type:document.getElementById('iType').value,sev:document.getElementById('iSeverity').value,desc:document.getElementById('iDesc').value.trim(),by:session.name,zone:session.zone,ts:now()}; db.incidents.unshift(inc); persistLocal(); await cloudAdd('incidents',inc); this.render(); document.getElementById('iDesc').value=''; alert('Incident synced to ALL'); },
+async addFuel(){ if(!session) return alert('LOGIN REQUIRED'); const l=document.getElementById('fLitres').value; const c=document.getElementById('fCost').value; if(!l||!c) return alert('Enter litres + cost'); const f={litres:l,cost:c,vehicle:document.getElementById('fVehicle').value,by:session.name,ts:now()}; db.fuels.unshift(f); persistLocal(); await cloudAdd('fuels',f); this.render(); alert('Fuel logged'); },
+async getLocation(){
+if(!session) return alert('LOGIN REQUIRED');
+if(!navigator.geolocation){ alert('GPS not supported on this phone / WebView'); return; }
+document.getElementById('locHint').innerHTML='<b style="color:#FFC107">Asking for GPS — Tap ALLOW...</b>';
+navigator.geolocation.getCurrentPosition(async p=>{
+const lat=p.coords.latitude,lng=p.coords.longitude; if(session){ const u=db.users.find(x=>x.id===session.id); if(u){ u.lastLat=lat; u.lastLng=lng; u.lastSeen=now(); } session.lastLat=lat; session.lastLng=lng; persistLocal(); addToTrail(session.id,lat,lng); await cloudSet('users',session.id,{lastLat:lat,lastLng:lng,lastSeen:now()}); await cloudAdd('trails',{userId:session.id,lat,lng,display:now()}); } const dist=haversine(lat,lng,CENTER.lat,CENTER.lng); document.getElementById('locHint').innerHTML='<b style="color:#00E676">SYNCED:</b> '+lat.toFixed(5)+', '+lng.toFixed(5)+' • '+(dist<=60?'WITHIN 60m — NEAR':' '+Math.round(dist)+'m'); const md=document.getElementById('mapDist'); if(md) md.innerText=dist<=60?'WITHIN 60m — NEAR':Math.round(dist)+'m'; this.render(); if(window.LiveMap) LiveMap.update();
+},(e)=>{ alert(window.permDeniedMessage?window.permDeniedMessage('gps',e):'GPS blocked: '+(e.message||e.code)); document.getElementById('locHint').innerHTML='<b style="color:#FF5252">GPS DENIED — Tap ALLOW CAMERA + MIC + GPS NOW first, or allow in App info.</b>'; },{enableHighAccuracy:true,timeout:15000});
+},
+render(){
+const pend=db.users.filter(u=>u.status==='PENDING'); const appr=db.users.filter(u=>u.status==='APPROVED'); const rej=db.users.filter(u=>u.status==='REJECTED');
+const set=(id,v)=>{ const e=document.getElementById(id); if(e) e.innerText=v; };
+set('cPending',pend.length); set('cApproved',appr.length); set('cctvCountBadge',Object.keys(db.liveCameras||{}).length+' LIVE');
+const authEl=document.getElementById('authStatus'); if(session){ if(authEl) authEl.innerHTML='<span class="badge badge-green">LOGGED IN — '+session.name.toUpperCase()+'</span>'; set('headerUser',session.name.toUpperCase()+' • '+session.role.toUpperCase()); const pb=document.getElementById('profileBox'); if(pb) pb.innerHTML='<b style="color:#fff">'+session.name+'</b><br>Phone: '+session.phone+'<br>Role: '+session.role+'<br>Zone: '+session.zone+'<br>Status: '+session.status+'<br>Code: '+session.code; } else if(authEl) authEl.innerHTML='<span class="badge badge-amber">NOT LOGGED IN — LOGIN REQUIRED</span>';
+const pl=document.getElementById('pendingList'); if(pl) pl.innerHTML=pend.length?pend.map(u=>'<div class="item"><b>'+u.name+'</b> — '+u.role+' • '+u.zone+'<br><span class="small">Phone: '+u.phone+' • NIN: '+u.nin+'</span><div class="row" style="margin-top:8px"><button class="btn btn-gold btn-sm" onclick="Core.approveUser(\''+u.id+'\')">APPROVE</button><button class="btn btn-red btn-sm" onclick="Core.rejectUser(\''+u.id+'\')">REJECT</button></div></div>').join(''):'<p class="small">Queue empty.</p>';
+const al=document.getElementById('approvedList'); if(al) al.innerHTML=appr.length?appr.map(u=>'<div class="item"><b>'+u.name+'</b> — '+u.role+' • '+u.zone+'<div class="code">'+u.code+'</div><div class="row"><button class="btn btn-cyan btn-sm" onclick="Core.copyCode(\''+u.code+'\')">COPY</button><button class="btn btn-red btn-sm" onclick="Core.removeUser(\''+u.id+'\')">REVOKE</button></div></div>').join(''):'<p class="small">No approved yet.</p>';
+const rl=document.getElementById('rejectedList'); if(rl) rl.innerHTML=rej.length?rej.map(u=>'<div class="item"><b>'+u.name+'</b> — REJECTED<br><span class="small">'+(u.reason||'')+'</span></div>').join(''):'<p class="small">None.</p>';
+const gl=document.getElementById('guestList'); if(gl) gl.innerHTML=db.guests.length?db.guests.map(g=>'<div class="item"><b>'+g.name+'</b> — '+g.purpose+'<br><span class="small">'+g.phone+' • By '+g.by+' • '+g.ts+'</span></div>').join(''):'';
+const il=document.getElementById('incidentList'); if(il) il.innerHTML=db.incidents.length?db.incidents.map(i=>'<div class="item"><b>'+i.type+'</b> — '+i.sev+'<br><span class="small">'+i.desc+'<br>By '+i.by+' • '+i.zone+' • '+i.ts+'</span></div>').join(''):'';
+const fl=document.getElementById('fuelList'); if(fl) fl.innerHTML=db.fuels.length?db.fuels.map(f=>'<div class="item">'+f.litres+'L — UGX '+f.cost+' — '+f.vehicle+'<br><span class="small">By '+f.by+' • '+f.ts+'</span></div>').join(''):'';
+const bl=document.getElementById('broadcastList'); if(bl) bl.innerHTML=db.broadcasts.length?db.broadcasts.map(b=>'<div class="item"><b>COMMANDER</b><br>'+b.text+'<br><span class="small">'+b.ts+'</span></div>').join(''):'';
+const sb=document.getElementById('sosBox'); if(sb) sb.innerHTML=db.alerts.length?'<b style="color:#FF5252">'+db.alerts[0].title+'</b><br><span class="small">'+db.alerts[0].body+' • '+db.alerts[0].ts+'</span>':'<b>No Active SOS</b><br><span class="small">All units safe.</span>';
+const feed=document.getElementById('wallFeed'); if(feed) feed.innerHTML=db.incidents.length?db.incidents.slice(0,8).map(i=>'<div class="feed-item"><b>'+i.type+' — '+i.sev+'</b> — '+i.zone+'<br>'+i.desc+'<small>By '+i.by+' • '+i.ts+'</small></div>').join(''):'<p class="small">No incidents — All zones nominal.</p>';
+const auditEl=document.getElementById('auditLog'); if(auditEl) auditEl.innerHTML=db.audit.length?db.audit.slice(0,20).map(a=>'<div class="feed-item"><b>'+a.action+'</b><br>'+a.detail+'<small>'+a.display+' • '+a.actor+'</small></div>').join(''):'<p class="small">Audit in Cloud.</p>';
+const autoEl=document.getElementById('autoCCTVList'); if(autoEl){ const ids=Object.keys(db.liveCameras||{}); autoEl.innerHTML=ids.length?ids.map(id=>{ const c=db.liveCameras[id]; return '<div class="item"><b>'+c.name+'</b> — '+c.zone+' — '+c.location+'<br><span class="small">ID: '+id+' • '+c.startedAt+'</span><br><span class="badge badge-blue">LIVE CCTV</span> <button class="btn btn-cyan btn-sm" style="margin-top:8px" onclick="CCTV.watch(\''+id+'\')">WATCH THIS CAMERA LIVE</button></div>'; }).join(''):''; }
+const persEl=document.getElementById('livePersonnelExtra'); if(persEl){ const extra=db.users.filter(u=>u.status==='APPROVED' && !['John Kato','David Okello','Grace Achieng'].includes(u.name)); persEl.innerHTML=extra.slice(0,6).map(u=>{ const initials=u.name.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase(); const isLive=db.liveCameras['BAMA-'+String(u.phone).replace(/\D/g,'').slice(-4)+'-'+u.name.split(' ')[0].toUpperCase()]; return '<div class="person"><div class="avatar '+(isLive?'green':'blue')+'">'+initials+'</div><div><b>'+u.name+'</b><br><span>'+u.zone+' — '+(u.lastLat?u.lastLat.toFixed(4)+', '+u.lastLng.toFixed(4):'GPS OFF')+'</span></div><span class="status '+(isLive?'live':'off')+'">'+(isLive?'LIVE':'OFF')+'</span></div>'; }).join(''); }
+if(window.IPCam) IPCam.render();
+}
+};
+window.Core=Core;
+if(cloudReady){
+onSnapshot(collection(dbCloud,'users'), (snap)=>{ let ch=false; snap.forEach(d=>{ const u=d.data(); const idx=db.users.findIndex(x=>x.id===u.id); if(idx>=0){ if(db.users[idx].status==='PENDING' && u.status==='APPROVED' && session===null){ const myPhone=normalize(document.getElementById('fPhone')?.value||document.getElementById('fLoginPhone')?.value||''); if(myPhone && u.phone===myPhone){ session=u; persistLocal(); alert('APPROVED! — AUTO-UNLOCKED'); Core.openPage('view-profile',document.getElementById('nav-profile')); } } db.users[idx]={...db.users[idx],...u}; } else db.users.push(u); ch=true; if(u.lastLat) addToTrail(u.id,u.lastLat,u.lastLng); }); if(ch){ persistLocal(); Core.render(); if(window.LiveMap && session) LiveMap.update(); } });
+onSnapshot(collection(dbCloud,'liveCameras'), (snap)=>{ db.liveCameras={}; snap.forEach(d=>{ db.liveCameras[d.id]=d.data(); }); persistLocal(); Core.render(); if(window.NearbySync) NearbySync.scanNow(true); });
+onSnapshot(collection(dbCloud,'ipCameras'), (snap)=>{ let list=[]; snap.forEach(d=>{ list.push({id:d.id,...d.data()}); }); if(list.length){ db.ipCameras=list; persistLocal(); Core.render(); } });
+onSnapshot(query(collection(dbCloud,'incidents'),orderBy('createdAt','desc')), (snap)=>{ db.incidents=[]; snap.forEach(d=>{ const v=d.data(); db.incidents.push({type:v.type,sev:v.sev,desc:v.desc,by:v.by,zone:v.zone,ts:v.display||v.ts}); }); persistLocal(); Core.render(); });
+onSnapshot(query(collection(dbCloud,'broadcasts'),orderBy('createdAt','desc')), (snap)=>{ db.broadcasts=[]; snap.forEach(d=>{ const v=d.data(); db.broadcasts.push({text:v.text,ts:v.display||v.ts,by:v.by}); }); persistLocal(); Core.render(); });
+onSnapshot(query(collection(dbCloud,'alerts'),orderBy('createdAt','desc')), (snap)=>{ db.alerts=[]; snap.forEach(d=>{ const v=d.data(); db.alerts.push({title:v.title,body:v.body,ts:v.display||v.ts}); }); persistLocal(); Core.render(); });
+onSnapshot(query(collection(dbCloud,'audit'),orderBy('createdAt','desc')), (snap)=>{ db.audit=[]; snap.forEach(d=>{ const v=d.data(); db.audit.push({action:v.action,detail:v.detail,actor:v.actor,display:v.display||''}); }); persistLocal(); Core.render(); });
+onSnapshot(query(collection(dbCloud,'trails'),orderBy('createdAt','desc')), (snap)=>{ snap.forEach(d=>{ const v=d.data(); if(v.userId && v.lat) addToTrail(v.userId,v.lat,v.lng); }); persistLocal(); if(window.LiveMap && session) LiveMap.update(); });
+}
+const LiveMap=(function(){
+let map=null, markers={}, polylines={}, visibleTrails={};
+const COLORS=['#00E676','#FFC107','#00D4FF','#FF1744','#FF8F00','#7C4DFF','#00BCD4'];
+function colorFor(id){ let h=0; for(let i=0;i<id.length;i++) h=(h*31+id.charCodeAt(i))%1000; return COLORS[h%COLORS.length]; }
+function init(){ if(!session) return; if(map) { setTimeout(()=>map.invalidateSize(),200); return; } const el=document.getElementById('liveMap'); if(!el) return; try{ map=L.map('liveMap').setView([0.3476,32.5825],13); L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map); L.circle([0.3476,32.5825],{color:'#FFC107',fillColor:'#FFC107',fillOpacity:.15,radius:60}).addTo(map); L.marker([0.3476,32.5825]).addTo(map).bindPopup('<b>⭐ BAMUNANIKA HQ</b><br>Command Center • 60m Zone'); update(); }catch(e){} }
+function getColor(u){ const isLive=db.liveCameras['BAMA-'+String(u.phone).replace(/\D/g,'').slice(-4)+'-'+u.name.split(' ')[0].toUpperCase()]; if(isLive) return 'green'; if(u.status==='APPROVED' && u.lastLat) return 'gold'; return 'grey'; }
+function update(){
+if(!map || !session) return; let liveCount=0; const listEl=document.getElementById('mapMemberList'); let listHtml='';
+db.users.forEach(u=>{
+if(!u.lastLat || !u.lastLng) return;
+const color=getColor(u); if(color!=='grey') liveCount++;
+const initials=u.name.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase();
+const dist=haversine(u.lastLat,u.lastLng,CENTER.lat,CENTER.lng); const distTxt=dist<=60?'WITHIN 60m — NEAR HQ':Math.round(dist)+'m from HQ';
+const isLive=db.liveCameras['BAMA-'+String(u.phone).replace(/\D/g,'').slice(-4)+'-'+u.name.split(' ')[0].toUpperCase()];
+if(!markers[u.id]){ const icon=L.divIcon({className:'',html:'<div class="map-dot '+color+'">'+initials+'</div>',iconSize:[30,30],iconAnchor:[15,15]}); markers[u.id]=L.marker([u.lastLat,u.lastLng],{icon}).addTo(map); }
+else { markers[u.id].setLatLng([u.lastLat,u.lastLng]); const icon=L.divIcon({className:'',html:'<div class="map-dot '+color+'">'+initials+'</div>',iconSize:[30,30],iconAnchor:[15,15]}); markers[u.id].setIcon(icon); }
+markers[u.id].bindPopup('<b>'+u.name+'</b><br>'+u.role+' • '+u.zone+'<br>📍 '+distTxt+'<br>'+(isLive?'● LIVE CCTV':'○ Camera OFF')+'<br>Last Seen: '+(u.lastSeen||'--')+'<br>Phone: '+u.phone);
+const pts=(trails[u.id]||[]).map(p=>[p[0],p[1]]);
+if(visibleTrails[u.id]){ if(polylines[u.id]) polylines[u.id].setLatLngs(pts); else if(pts.length>1) polylines[u.id]=L.polyline(pts,{color:colorFor(u.id),weight:4,opacity:.85}).addTo(map); }
+else if(polylines[u.id]){ map.removeLayer(polylines[u.id]); delete polylines[u.id]; }
+const trailOn = visibleTrails[u.id] ? 'ON' : 'OFF';
+listHtml+='<div class="person"><div class="avatar '+(color==='green'?'green':color==='gold'?'gold':'blue')+'">'+initials+'</div><div><b>'+u.name+'</b><br><span>'+u.zone+' • '+distTxt+'</span></div><button class="trail-btn" onclick="LiveMap.toggleTrail(\''+u.id+'\')">TRAIL '+trailOn+'</button></div>';
+});
+const cEl=document.getElementById('mapLiveCount'); if(cEl) cEl.innerText=liveCount;
+const luEl=document.getElementById('mapLastUpdate'); if(luEl) luEl.innerText=new Date().toLocaleTimeString()+' — '+liveCount+' tracked';
+if(listEl) listEl.innerHTML=listHtml || '<p class="small">No members sharing location yet.</p>';
+}
+function toggleTrail(id){ if(!session) return alert('LOGIN REQUIRED'); visibleTrails[id]=!visibleTrails[id]; update(); }
+function showAllTrails(){ if(!session) return; db.users.forEach(u=>{ if(u.lastLat) visibleTrails[u.id]=true; }); update(); }
+function hideAllTrails(){ visibleTrails={}; update(); }
+function centerOnAll(){ if(!map || !session) return; const pts=db.users.filter(u=>u.lastLat).map(u=>[u.lastLat,u.lastLng]); if(pts.length) map.fitBounds(pts,{padding:[30,30]}); else map.setView([0.3476,32.5825],13); }
+setInterval(()=>{ if(session && document.getElementById('liveMap')){ init(); update(); } },3000);
+setTimeout(()=>{ if(session){ init(); update(); } },800);
+return {init,update,toggleTrail,showAllTrails,hideAllTrails,centerOnAll};
+})();
+window.LiveMap=LiveMap;
+const CCTV=(function(){
+let peer=null, localStream=null, myId=null, facing='environment', micOn=false, watchPeer=null, watchSlot=1, locTimer=null;
+function cctvIdFor(u){ return 'BAMA-'+String(u.phone).replace(/\D/g,'').slice(-4)+'-'+u.name.split(' ')[0].toUpperCase(); }
+async function start(){
+const user=session; if(!user) return alert('LOGIN REQUIRED');
+const locLabel=document.getElementById('camLocationLabel').value.trim()||(user.zone+' — '+user.name); myId=cctvIdFor(user);
+document.getElementById('myPeerId').innerText=myId; document.getElementById('cctvStatus').innerHTML='<b style="color:#FFC107">Asking for Camera — Tap ALLOW...</b>'; document.getElementById('cctvSignal').innerText='ASKING...';
+if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ alert('CAMERA BLOCKED BY WEBVIEW.\n\nIn AppsGeyser turn ON Camera + Microphone, rebuild APK, reinstall.\nYou are on: '+location.href+'\nLive camera needs https://'); document.getElementById('cctvSignal').innerText='BLOCKED'; return; }
+try{
+if(localStream) localStream.getTracks().forEach(t=>t.stop());
+localStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:640},height:{ideal:480}},audio:true});
+const pv=document.getElementById('myCamPreview'); pv.srcObject=localStream; pv.play(); document.getElementById('myLiveBadge').classList.remove('hidden'); if(peer) peer.destroy(); peer=new Peer(myId,{debug:0});
+peer.on('open', async ()=>{
+document.getElementById('cctvStatus').innerHTML='<b style="color:#00E676">LIVE — BROADCASTING</b><br>'+myId+' • '+locLabel; document.getElementById('cctvSignal').innerText='LIVE'; document.getElementById('cctvSignal').style.color='#00E676';
+var myLat=session&&session.lastLat?session.lastLat:null, myLng=session&&session.lastLng?session.lastLng:null;
+var ipText='Peer:'+myId; try{ var pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]}); pc.createDataChannel(''); pc.onicecandidate=e=>{ if(e.candidate && e.candidate.candidate){ var m=e.candidate.candidate.match(/(\d+\.\d+\.\d+\.\d+)/); if(m){ ipText='IP: '+m[1]+' • Peer: '+myId; var el=document.getElementById('myIpText'); if(el) el.innerText='My IP / Peer: '+ipText; } pc.close(); } }; pc.createOffer().then(o=>pc.setLocalDescription(o)); }catch(e){}
+const data={name:user.name,zone:user.zone,phone:user.phone,location:locLabel,startedAt:now(),cctvId:myId,lat:myLat,lng:myLng,ip:ipText,peerId:myId};
+db.liveCameras[myId]=data; persistLocal(); await cloudSet('liveCameras',myId,data); await cloudLog('CCTV_STARTED','CCTV Live: '+user.name+' '+myId, user.name); startLoc(); Core.render(); alert('CCTV LIVE!\n'+myId+'\nCommander sees you AUTOMATICALLY.');
+}); peer.on('call',(call)=>{ call.answer(localStream); });
+}catch(e){ document.getElementById('cctvSignal').innerText='DENIED'; document.getElementById('cctvStatus').innerHTML='<b style="color:#FF5252">CAMERA DENIED</b>'; alert(window.permDeniedMessage?window.permDeniedMessage('camera',e):('Camera permission required: '+e.message)); }
+}
+async function stop(){ if(localStream) localStream.getTracks().forEach(t=>t.stop()); if(peer){ try{peer.destroy();}catch(e){} peer=null; } if(myId){ delete db.liveCameras[myId]; persistLocal(); if(cloudReady){ try{ await deleteDoc(doc(dbCloud,'liveCameras',myId)); }catch(e){} } await cloudLog('CCTV_STOPPED','CCTV stopped: '+myId, session?session.name:'Operator'); } localStream=null; myId=null; const pv=document.getElementById('myCamPreview'); if(pv) pv.srcObject=null; document.getElementById('myLiveBadge').classList.add('hidden'); document.getElementById('cctvStatus').innerHTML='Status: OFFLINE'; document.getElementById('cctvSignal').innerText='OFFLINE'; document.getElementById('myPeerId').innerText='OFFLINE'; if(locTimer) clearInterval(locTimer); Core.render(); }
+async function switchCamera(){ if(!session) return alert('LOGIN REQUIRED'); facing=facing==='environment'?'user':'environment'; if(localStream) await start(); else alert('Tap START first'); }
+function toggleMic(){ if(!session) return alert('LOGIN REQUIRED'); micOn=!micOn; document.getElementById('micState').innerText=micOn?'ON':'OFF'; if(localStream) start(); }
+function startLoc(){ if(locTimer) clearInterval(locTimer); const upd=()=>{ if(!navigator.geolocation) return; navigator.geolocation.getCurrentPosition(async p=>{ const u=session; if(!u) return; const du=db.users.find(x=>x.id===u.id); if(du){ du.lastLat=p.coords.latitude; du.lastLng=p.coords.longitude; du.lastSeen=now(); } persistLocal(); addToTrail(u.id,p.coords.latitude,p.coords.longitude); await cloudSet('users',u.id,{lastLat:p.coords.latitude,lastLng:p.coords.longitude,lastSeen:now()}); await cloudAdd('trails',{userId:u.id,lat:p.coords.latitude,lng:p.coords.longitude,display:now()}); Core.render(); if(window.LiveMap) LiveMap.update(); },()=>{},{enableHighAccuracy:true}); }; upd(); locTimer=setInterval(upd,10000); }
+function watch(targetId){ if(!session) return alert('LOGIN REQUIRED'); if(!targetId) return alert('No camera'); if(!watchPeer){ watchPeer=new Peer('CMD-'+Date.now(),{debug:0}); watchPeer.on('open',()=>doCall(targetId)); watchPeer.on('error',()=>alert('Cannot connect — Is Guard LIVE?')); } else doCall(targetId); }
+function doCall(targetId){ const call=watchPeer.call(targetId,null); if(!call) return alert('Cannot connect'); call.on('stream',(rs)=>{ const slot=watchSlot; const v=document.getElementById('remoteCam'+slot); const info=document.getElementById('cam'+slot+'Info'); const live=document.getElementById('live'+slot); if(v){ v.srcObject=rs; v.play(); v.onclick=()=>{ if(v.requestFullscreen) v.requestFullscreen(); }; } if(info) info.innerHTML='<b style="color:#00E676">LIVE — '+targetId+'</b> • '+new Date().toLocaleTimeString(); if(live) live.classList.remove('hidden'); alert('CONNECTED — '+targetId+' on CAM 0'+slot); watchSlot=watchSlot>=6?1:watchSlot+1; }); call.on('error',()=>alert('Failed to connect')); }
+return {start,stop,switchCamera,toggleMic,watch};
+})();
+window.CCTV=CCTV;
+const IPCam=(function(){
+function getSubnet(ip){ if(!ip) return ''; var p=ip.split('.'); if(p.length!==4) return ''; return p[0]+'.'+p[1]+'.'+p[2]+'.'; }
+function mySubnet(){ var mt=document.getElementById('myIpText'); if(mt){ var m=mt.innerText.match(/(\d+\.\d+\.\d+\.\d+)/); if(m) return getSubnet(m[1]); } return ''; }
+async function add(){
+if(!session) return alert('LOGIN REQUIRED');
+if(!isCommander()) return alert('COMMANDER ONLY — Only Commander can add real IP cameras');
+var name=document.getElementById('ipCamName').value.trim(); var ip=document.getElementById('ipCamIp').value.trim(); var zone=document.getElementById('ipCamZone').value.trim()||session.zone; var url=document.getElementById('ipCamUrl').value.trim(); var type=document.getElementById('ipCamType').value; var user=document.getElementById('ipCamUser').value.trim(); var pass=document.getElementById('ipCamPass').value.trim();
+if(!name||!ip||!url) return alert('Name + IP + Stream URL required');
+if(url.startsWith('rtsp://')){ alert('RTSP WILL NOT PLAY IN BROWSER!\n\nUse MediaMTX to convert RTSP → HLS, then paste HLS link like:\nhttp://192.168.1.10:8888/cam.m3u8\n\nOr turn ON MJPEG / HTTP in camera settings.'); return; }
+var finalUrl=url; if(user && !url.includes('@')){ try{ var u=new URL(url); u.username=user; if(pass) u.password=pass; finalUrl=u.toString(); }catch(e){} }
+var cam={id:'IP-'+Date.now(),name:name,ip:ip,zone:zone,url:finalUrl,type:type,addedBy:session.name,addedAt:now(),subnet:getSubnet(ip)};
+if(!db.ipCameras) db.ipCameras=[]; db.ipCameras.push(cam); persistLocal();
+await cloudSet('ipCameras',cam.id,cam); await cloudLog('IP_CAM_ADDED','Added IP Camera '+name+' '+ip, session.name);
+document.getElementById('ipCamHint').innerHTML='<b style="color:#00E676">ADDED + SYNCED TO COMMANDER:</b> '+name+' — '+ip;
+render(); alert('REAL IP CAMERA ADDED!\n'+name+'\nIP: '+ip+'\nType: '+type);
+}
+function remove(id){ if(!confirm('Remove this IP camera?')) return; db.ipCameras=(db.ipCameras||[]).filter(c=>c.id!==id); persistLocal(); render(); }
+function render(){
+var listEl=document.getElementById('ipCamList'); var wallEl=document.getElementById('ipCamWall');
+var list=db.ipCameras||[]; if(!list.length){ if(listEl) listEl.innerHTML='<p class="small">No real IP camera added yet.</p>'; if(wallEl) wallEl.innerHTML=''; return; }
+var mySub=mySubnet();
+if(listEl) listEl.innerHTML=list.map(c=>{
+var sameWifi = mySub && c.subnet===mySub ? '<span class="badge badge-green">✅ SAME WIFI — AUTO-CONNECT</span>' : '<span class="badge badge-amber">⚠️ DIFFERENT WIFI — Need same WiFi or HLS Cloud link</span>';
+return '<div class="item"><b>🎥 '+c.name+'</b> — '+c.zone+'<br><span class="small">IP: '+c.ip+' • Type: '+c.type.toUpperCase()+' • '+c.addedAt+'</span><br>'+sameWifi+'<div class="row" style="margin-top:8px"><button class="btn btn-cyan btn-sm" onclick="IPCam.play(\''+c.id+'\')">▶ PLAY LIVE</button><button class="btn btn-red btn-sm" onclick="IPCam.remove(\''+c.id+'\')">REMOVE</button></div><div id="ipPlay-'+c.id+'" style="margin-top:8px"></div></div>';
+}).join('');
+if(wallEl){
+wallEl.innerHTML='<p class="card-title cyan" style="margin:12px 0 8px">🎥 REAL IP CAMERAS — LIVE</p>'+list.map(c=>{
+return '<div class="cam" style="margin-bottom:12px"><div id="ipWall-'+c.id+'"><img src="'+c.url+'" style="width:100%;height:165px;object-fit:cover;background:#111" onerror="this.style.display=\'none\';document.getElementById(\'ipErr-'+c.id+'\').style.display=\'block\'" /><div id="ipErr-'+c.id+'" style="display:none;padding:20px;text-align:center;color:#FF5252;font-size:12px">Cannot load — Check same WiFi / URL / Camera ON<br>IP: '+c.ip+'</div></div><div class="cam-top"><span class="cam-label">IP CAM — '+c.name+'</span><span class="cam-live">LIVE</span></div><div class="cam-bottom"><b>'+c.name+'</b><br><span>IP: '+c.ip+' • '+c.zone+' • '+c.type+'</span><br><button class="btn btn-cyan btn-sm" onclick="IPCam.play(\''+c.id+'\')">▶ PLAY / REFRESH</button></div></div>';
+}).join('');
+list.forEach(c=>{ if(c.type==='hls'){ var holder=document.getElementById('ipWall-'+c.id); if(holder) holder.innerHTML='<video src="'+c.url+'" autoplay muted playsinline controls style="width:100%;height:165px;background:#111"></video>'; } });
+}
+}
+function play(id){
+var c=(db.ipCameras||[]).find(x=>x.id===id); if(!c) return alert('Camera not found');
+var holder=document.getElementById('ipPlay-'+id); if(!holder) holder=document.getElementById('ipWall-'+id);
+if(!holder) return alert('Cannot show player — Open COMMAND WALL');
+if(c.type==='hls') holder.innerHTML='<video src="'+c.url+'" autoplay muted playsinline controls style="width:100%;height:220px;background:#000"></video><p class="small">HLS: '+c.url+'</p>';
+else if(c.type==='image') holder.innerHTML='<img src="'+c.url+'?t='+Date.now()+'" style="width:100%;height:220px;object-fit:cover" /><button class="btn btn-dark btn-sm" onclick="IPCam.play(\''+id+'\')">REFRESH SNAPSHOT</button>';
+else holder.innerHTML='<img src="'+c.url+'" style="width:100%;height:220px;object-fit:cover;background:#000" onerror="alert(\'Cannot load IP camera.\\n\\nCheck:\\n1. Same WiFi as camera?\\n2. Camera ON?\\n3. URL correct?\\nIP: '+c.ip+'\')" /><p class="small">MJPEG: '+c.url+' • IP: '+c.ip+'</p>';
+holder.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function scanWifi(){
+var el=document.getElementById('ipCamHint'); if(el) el.innerHTML='Detecting your WiFi IP...';
+try{
+var pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]}); pc.createDataChannel(''); pc.onicecandidate=e=>{ if(e.candidate && e.candidate.candidate){ var m=e.candidate.candidate.match(/(\d+\.\d+\.\d+\.\d+)/); if(m){ var ip=m[1]; var sub=getSubnet(ip); var mt=document.getElementById('myIpText'); if(mt) mt.innerText='My IP / Peer: IP: '+ip; if(el) el.innerHTML='<b style="color:#00E676">YOUR WIFI IP: '+ip+'</b><br>Your subnet: '+sub+'x<br>Your IP cameras must start with <b>'+sub+'x</b>'; pc.close(); } } }; pc.createOffer().then(o=>pc.setLocalDescription(o));
+}catch(e){ if(el) el.innerHTML='WiFi scan failed: '+e.message; }
+}
+return {add,remove,render,play,scanWifi,mySubnet};
+})();
+window.IPCam=IPCam;
+const NearbySync=(function(){
+let autoConnected={}; let lastScan=0;
+function getRange(){ var el=document.getElementById('syncRange'); return el?parseInt(el.value||'100',10):100; }
+function isOn(){ var el=document.getElementById('autoSyncToggle'); return !el || el.value==='ON'; }
+function myPos(){ if(!session) return null; if(session.lastLat && session.lastLng) return {lat:session.lastLat,lng:session.lastLng}; return null; }
+function scanNow(silent){
+if(!session){ var s=document.getElementById('nearbyStatus'); if(s) s.innerText='Login first to scan.'; return []; }
+if(navigator.geolocation){ navigator.geolocation.getCurrentPosition(p=>{
+session.lastLat=p.coords.latitude; session.lastLng=p.coords.longitude; persistLocal();
+doScan(silent);
+}, ()=>{ doScan(silent); }, {enableHighAccuracy:true,timeout:5000,maximumAge:10000}); } else doScan(silent);
+return [];
+}
+function doScan(silent){
+var me=myPos(); var range=getRange();
+var listEl=document.getElementById('nearbyList'); var cntEl=document.getElementById('nearbyCount'); var autoEl=document.getElementById('autoConnectedCount'); var stEl=document.getElementById('nearbyStatus');
+if(!me){ if(listEl) listEl.innerHTML='<p class="small">GPS not ready — Tap UPDATE MY LOCATION first, then SCAN NOW.</p>'; if(stEl) stEl.innerText='GPS not ready — Tap UPDATE MY LOCATION.'; return; }
+var nearby=[];
+Object.keys(db.liveCameras||{}).forEach(id=>{
+var c=db.liveCameras[id];
+if(!c || c.phone===session.phone) return;
+var lat=c.lat, lng=c.lng;
+if((!lat||!lng)){
+var u=db.users.find(x=>x.phone===c.phone);
+if(u){ lat=u.lastLat; lng=u.lastLng; }
+}
+if(!lat||!lng) return;
+var d=haversine(me.lat,me.lng,lat,lng);
+if(d<=range){ nearby.push({id:id,peerId:c.peerId||id,name:c.name||'Guard',phone:c.phone||'',zone:c.zone||'',location:c.location||'',lat:lat,lng:lng,dist:d,ip:c.ip||id,startedAt:c.startedAt||''}); }
+});
+if(cntEl) cntEl.innerText=nearby.length;
+if(autoEl) autoEl.innerText=Object.keys(autoConnected).length;
+if(stEl) stEl.innerText='Scanned '+new Date().toLocaleTimeString()+' — Range '+range+'m — Found '+nearby.length+' phone(s) near you. My GPS: '+me.lat.toFixed(5)+', '+me.lng.toFixed(5);
+if(!nearby.length){
+if(listEl) listEl.innerHTML='<p class="small">No phone within '+range+'m yet.<br>Guard must: Login → ALLOW GPS → START LIVE CCTV → Walk within '+range+'m of you.<br>Your GPS: '+me.lat.toFixed(5)+', '+me.lng.toFixed(5)+'</p>';
+return;
+}
+if(listEl){
+listEl.innerHTML=nearby.map(n=>{
+var connected=autoConnected[n.id]?'✅ AUTO-CONNECTED — LIVE ON WALL':'⏳ NEARBY — Will auto-connect';
+return '<div class="item nearby-item"><b>'+n.name+'</b> — '+n.zone+'<br><span class="small">📍 '+Math.round(n.dist)+'m away • '+n.location+'<br>📱 Phone: '+n.phone+'<br>🌐 IP/Peer: '+n.ip+'<br>🕒 Started: '+n.startedAt+'</span><br><span class="badge '+(autoConnected[n.id]?'badge-green':'badge-amber')+'">'+connected+'</span><div class="row" style="margin-top:8px"><button class="btn btn-cyan btn-sm" onclick="CCTV.watch(\''+n.id+'\')">WATCH NOW</button><button class="btn btn-dark btn-sm" onclick="NearbySync.connectOne(\''+n.id+'\')">AUTO-CONNECT</button></div></div>';
+}).join('');
+}
+if(isOn()){
+nearby.forEach(n=>{
+if(autoConnected[n.id]) return;
+autoConnected[n.id]=true;
+setTimeout(()=>{ try{ CCTV.watch(n.id); }catch(e){} }, 800);
+});
+if(autoEl) autoEl.innerText=Object.keys(autoConnected).length;
+if(nearby.length && !silent){
+if(stEl) stEl.innerText+=' • Auto-connecting '+nearby.length+' feed(s) to you...';
+}
+}
+}
+function connectOne(id){
+autoConnected[id]=true;
+try{ CCTV.watch(id); }catch(e){ alert('Cannot connect: '+e.message); }
+var ae=document.getElementById('autoConnectedCount'); if(ae) ae.innerText=Object.keys(autoConnected).length;
+}
+function stopAll(){
+autoConnected={};
+var ae=document.getElementById('autoConnectedCount'); if(ae) ae.innerText='0';
+var st=document.getElementById('nearbyStatus'); if(st) st.innerText='Auto-sync stopped. Tap SCAN NOW to restart.';
+var tg=document.getElementById('autoSyncToggle'); if(tg) tg.value='OFF';
+alert('AUTO-SYNC STOPPED');
+}
+setInterval(()=>{ if(session && document.getElementById('view-wall') && document.getElementById('view-wall').classList.contains('active')){ if(isOn()) scanNow(true); } }, 5000);
+return {scanNow,connectOne,stopAll,doScan};
+})();
+window.NearbySync=NearbySync;
+if('geolocation' in navigator){
+navigator.geolocation.watchPosition(async (p)=>{
+if(!session) return;
+const lat=p.coords.latitude, lng=p.coords.longitude;
+if(session.lastLat && haversine(session.lastLat, session.lastLng, lat, lng) < 5) return;
+const u=db.users.find(x=>x.id===session.id);
+if(u){ u.lastLat=lat; u.lastLng=lng; u.lastSeen=now(); }
+session.lastLat=lat; session.lastLng=lng;
+persistLocal(); addToTrail(session.id,lat,lng);
+await cloudSet('users', session.id, {lastLat:lat,lastLng:lng,lastSeen:now()});
+await cloudAdd('trails',{userId:session.id,lat,lng,display:now()});
+if(window.LiveMap) LiveMap.update();
+}, (e)=>{ console.log('watchPosition denied',e); }, {enableHighAccuracy:true, maximumAge:5000, timeout:10000});
+}
+Core.render();
+if(session){ Core.openPage('view-profile'); } else { lockApp(); }
+</script>
+<script>
+window.__isLoggedIn = function(){ try{ var s=JSON.parse(localStorage.getItem('BAMA_SESSION_V6')||'null'); return !!(s && s.phone && s.status==='APPROVED'); }catch(e){ return false; } };
+function enforceLock(){
+var loggedIn = window.__isLoggedIn();
+var wall=document.getElementById('view-wall'); var prof=document.getElementById('view-profile'); var auth=document.getElementById('view-auth'); var nav=document.getElementById('bottomNav'); var hu=document.getElementById('headerUser');
+if(!loggedIn){
+if((wall && wall.classList.contains('active')) || (prof && prof.classList.contains('active'))){
+if(wall) wall.classList.remove('active'); if(prof) prof.classList.remove('active'); if(auth) auth.classList.add('active');
+}
+if(nav) nav.style.display='none';
+if(hu) hu.innerText='NOT LOGGED IN';
+if(wall) wall.style.display='none';
+if(prof) prof.style.display='none';
+} else {
+if(wall) wall.style.display=''; if(prof) prof.style.display=''; if(nav) nav.style.display='flex';
+}
+}
+setInterval(enforceLock,1000);
+document.addEventListener('click', function(){ setTimeout(enforceLock,100); });
+window.addEventListener('load', enforceLock);
+setTimeout(enforceLock,500);
+</script>
+</body>
+</html>

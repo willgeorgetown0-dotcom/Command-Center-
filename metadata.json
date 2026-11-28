@@ -1,0 +1,6 @@
+{
+  "name": "Command Center",
+  "description": "Security operations command center for personnel tracking, live CCTV monitoring, incident reporting, SOS alerts, and patrol dispatch.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

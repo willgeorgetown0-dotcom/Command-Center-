@@ -1,0 +1,498 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Global Safety Net (Default-Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Reusable Hardened Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isBootstrappedCommander() {
+      return isSignedIn() &&
+        request.auth.token.email == 'shonwilliam82@gmail.com' &&
+        request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isBootstrappedCommander() ||
+        (isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isApprovedOperator() {
+      return isAdmin() || (
+        isSignedIn() &&
+        exists(/databases/$(database)/documents/operators/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/operators/$(request.auth.uid)).data.status == 'APPROVED'
+      );
+    }
+
+    function isValidViewerUids(listVal) {
+      return listVal is list &&
+        listVal.size() >= 1 &&
+        listVal.size() <= 100 &&
+        listVal[0] is string &&
+        listVal[0].size() >= 1 &&
+        listVal[0].size() <= 128;
+    }
+
+    function isViewer(data) {
+      return data.userId == request.auth.uid ||
+        (data.viewerUids is list && request.auth.uid in data.viewerUids);
+    }
+
+    function isValidZone(zone) {
+      return zone is string && zone in ['Bamunanika', 'Katabi', 'Entebbe', 'Other'];
+    }
+
+    function isValidRole(role) {
+      return role is string && role in ['Guard', 'Resident', 'Leader', 'Commander'];
+    }
+
+    // 3. Entity Validation Helpers (Anti-Update-Gap)
+
+    function isValidAdminRecord(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.grantedBy is string && data.grantedBy.size() >= 1 && data.grantedBy.size() <= 128 &&
+        data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidOperatorProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 80 &&
+        data.phone is string && data.phone.size() >= 6 && data.phone.size() <= 24 &&
+        data.nin is string && data.nin.size() >= 4 && data.nin.size() <= 30 &&
+        isValidZone(data.zone) &&
+        isValidRole(data.requestedRole) &&
+        isValidRole(data.role) &&
+        data.status is string && data.status in ['PENDING', 'APPROVED', 'REJECTED'] &&
+        (!('activationCode' in data) || (data.activationCode is string && data.activationCode.size() <= 32)) &&
+        (!('rejectionReason' in data) || (data.rejectionReason is string && data.rejectionReason.size() <= 200)) &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidUnitStatus(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 80 &&
+        data.initials is string && data.initials.size() >= 1 && data.initials.size() <= 4 &&
+        isValidZone(data.zone) &&
+        isValidRole(data.role) &&
+        data.status is string && data.status in ['APPROVED', 'PATROL', 'OFFLINE'] &&
+        (!('lastLat' in data) || (data.lastLat is number && data.lastLat >= -90.0 && data.lastLat <= 90.0)) &&
+        (!('lastLng' in data) || (data.lastLng is number && data.lastLng >= -180.0 && data.lastLng <= 180.0)) &&
+        (!('lastSeenLabel' in data) || (data.lastSeenLabel is string && data.lastSeenLabel.size() <= 40)) &&
+        data.cctvLive is bool &&
+        (!('cctvId' in data) || (data.cctvId is string && data.cctvId.size() <= 64)) &&
+        isValidViewerUids(data.viewerUids) &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidLiveCamera(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.cctvId is string && data.cctvId.size() >= 3 && data.cctvId.size() <= 64 &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 80 &&
+        isValidZone(data.zone) &&
+        data.locationLabel is string && data.locationLabel.size() >= 1 && data.locationLabel.size() <= 120 &&
+        (!('lat' in data) || (data.lat is number && data.lat >= -90.0 && data.lat <= 90.0)) &&
+        (!('lng' in data) || (data.lng is number && data.lng >= -180.0 && data.lng <= 180.0)) &&
+        (!('localIp' in data) || (data.localIp is string && data.localIp.size() <= 64)) &&
+        (!('startedAtLabel' in data) || (data.startedAtLabel is string && data.startedAtLabel.size() <= 40)) &&
+        data.facing is string && data.facing in ['environment', 'user'] &&
+        data.micEnabled is bool &&
+        isValidViewerUids(data.viewerUids) &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidIpCamera(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 80 &&
+        data.ipAddress is string && data.ipAddress.size() >= 7 && data.ipAddress.size() <= 64 &&
+        isValidZone(data.zone) &&
+        data.streamUrl is string && data.streamUrl.size() >= 8 && data.streamUrl.size() <= 500 &&
+        !data.streamUrl.matches('^rtsp://.*') &&
+        data.streamType is string && data.streamType in ['mjpeg', 'hls', 'image'] &&
+        data.subnet is string && data.subnet.size() <= 32 &&
+        data.addedBy is string && data.addedBy.size() >= 2 && data.addedBy.size() <= 80 &&
+        isValidViewerUids(data.viewerUids) &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidIncident(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.type is string && data.type in ['Theft', 'Intruder', 'Fire', 'Medical', 'Suspicious Person', 'Other'] &&
+        data.severity is string && data.severity in ['LOW', 'MEDIUM', 'HIGH - URGENT'] &&
+        data.description is string && data.description.size() >= 3 && data.description.size() <= 500 &&
+        data.reportedBy is string && data.reportedBy.size() >= 2 && data.reportedBy.size() <= 80 &&
+        isValidZone(data.zone) &&
+        data.timestampLabel is string && data.timestampLabel.size() >= 1 && data.timestampLabel.size() <= 40 &&
+        isValidViewerUids(data.viewerUids) &&
+        data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidAlert(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.title is string && data.title.size() >= 3 && data.title.size() <= 120 &&
+        data.body is string && data.body.size() >= 2 && data.body.size() <= 300 &&
+        isValidZone(data.zone) &&
+        data.drill is bool &&
+        data.activeAlert is bool &&
+        data.timestampLabel is string && data.timestampLabel.size() >= 1 && data.timestampLabel.size() <= 40 &&
+        isValidViewerUids(data.viewerUids) &&
+        data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidBroadcast(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.message is string && data.message.size() >= 2 && data.message.size() <= 400 &&
+        data.sentBy is string && data.sentBy.size() >= 2 && data.sentBy.size() <= 80 &&
+        data.timestampLabel is string && data.timestampLabel.size() >= 1 && data.timestampLabel.size() <= 40 &&
+        isValidViewerUids(data.viewerUids) &&
+        data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidGuest(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.guestName is string && data.guestName.size() >= 2 && data.guestName.size() <= 80 &&
+        data.guestPhone is string && data.guestPhone.size() <= 24 &&
+        data.purpose is string && data.purpose.size() >= 2 && data.purpose.size() <= 120 &&
+        data.checkedInBy is string && data.checkedInBy.size() >= 2 && data.checkedInBy.size() <= 80 &&
+        isValidZone(data.zone) &&
+        data.timestampLabel is string && data.timestampLabel.size() >= 1 && data.timestampLabel.size() <= 40 &&
+        isValidViewerUids(data.viewerUids) &&
+        data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidFuel(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.litres is number && data.litres > 0 && data.litres <= 5000 &&
+        data.costUgx is int && data.costUgx >= 0 && data.costUgx <= 100000000 &&
+        data.vehicle is string && data.vehicle.size() >= 2 && data.vehicle.size() <= 80 &&
+        data.loggedBy is string && data.loggedBy.size() >= 2 && data.loggedBy.size() <= 80 &&
+        data.timestampLabel is string && data.timestampLabel.size() >= 1 && data.timestampLabel.size() <= 40 &&
+        isValidViewerUids(data.viewerUids) &&
+        data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidTrail(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.operatorName is string && data.operatorName.size() >= 2 && data.operatorName.size() <= 80 &&
+        data.lat is number && data.lat >= -90.0 && data.lat <= 90.0 &&
+        data.lng is number && data.lng >= -180.0 && data.lng <= 180.0 &&
+        data.timestampLabel is string && data.timestampLabel.size() >= 1 && data.timestampLabel.size() <= 40 &&
+        isValidViewerUids(data.viewerUids) &&
+        data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidAudit(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.action is string && data.action.size() >= 2 && data.action.size() <= 60 &&
+        data.detail is string && data.detail.size() >= 2 && data.detail.size() <= 240 &&
+        data.actor is string && data.actor.size() >= 2 && data.actor.size() <= 80 &&
+        data.timestampLabel is string && data.timestampLabel.size() >= 1 && data.timestampLabel.size() <= 40 &&
+        isValidViewerUids(data.viewerUids) &&
+        data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    // 4. Collection Rules
+
+    match /admins/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow list: if false;
+      allow create: if isAdmin() &&
+        isValidId(userId) &&
+        incoming().userId == userId &&
+        incoming().keys().hasAll(['userId', 'grantedBy', 'createdAt']) &&
+        incoming().keys().hasOnly(['userId', 'grantedBy', 'createdAt']) &&
+        isValidAdminRecord(incoming());
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    match /operators/{userId} {
+      // PII isolated: only the owner or Commander may read
+      allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow list: if isSignedIn() && (
+        resource.data.userId == request.auth.uid ||
+        (request.auth.token.email == 'shonwilliam82@gmail.com' && request.auth.token.email_verified == true)
+      );
+
+      allow create: if isSignedIn() &&
+        isValidId(userId) &&
+        request.auth.uid == userId &&
+        incoming().userId == request.auth.uid &&
+        incoming().keys().hasAll(['userId', 'name', 'phone', 'nin', 'zone', 'requestedRole', 'role', 'status', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'name', 'phone', 'nin', 'zone', 'requestedRole', 'role', 'status', 'activationCode', 'rejectionReason', 'createdAt', 'updatedAt']) &&
+        isValidOperatorProfile(incoming()) &&
+        (
+          isAdmin() ||
+          (incoming().status == 'PENDING' && incoming().role in ['Guard', 'Resident', 'Leader'] && !('activationCode' in incoming()) && !('rejectionReason' in incoming()))
+        );
+
+      allow update: if isSignedIn() &&
+        isValidId(userId) &&
+        isValidOperatorProfile(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        (
+          // Commander approval/rejection/revocation action
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'role', 'activationCode', 'rejectionReason', 'updatedAt'])) ||
+          // Owner updating contact/zone while keeping status/role/activationCode immutable
+          (request.auth.uid == userId &&
+           incoming().status == existing().status &&
+           incoming().role == existing().role &&
+           incoming().diff(existing()).affectedKeys().hasOnly(['name', 'phone', 'zone', 'updatedAt']))
+        );
+
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    match /unit_statuses/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (isAdmin() || (isApprovedOperator() && isViewer(existing())));
+      allow list: if isSignedIn() && isViewer(resource.data);
+
+      allow create: if isSignedIn() &&
+        isValidId(userId) &&
+        (request.auth.uid == userId || isAdmin()) &&
+        isApprovedOperator() &&
+        incoming().userId == userId &&
+        incoming().keys().hasAll(['userId', 'name', 'initials', 'zone', 'role', 'status', 'cctvLive', 'viewerUids', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'name', 'initials', 'zone', 'role', 'status', 'lastLat', 'lastLng', 'lastSeenLabel', 'cctvLive', 'cctvId', 'viewerUids', 'createdAt', 'updatedAt']) &&
+        isValidUnitStatus(incoming());
+
+      allow update: if isSignedIn() &&
+        isValidId(userId) &&
+        isApprovedOperator() &&
+        isValidUnitStatus(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'role', 'zone', 'viewerUids', 'cctvLive', 'cctvId', 'lastLat', 'lastLng', 'lastSeenLabel', 'updatedAt'])) ||
+          (request.auth.uid == userId && incoming().diff(existing()).affectedKeys().hasOnly(['lastLat', 'lastLng', 'lastSeenLabel', 'cctvLive', 'cctvId', 'status', 'viewerUids', 'updatedAt']))
+        );
+
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    match /live_cameras/{cameraId} {
+      allow get: if isSignedIn() && isValidId(cameraId) && (isAdmin() || (isApprovedOperator() && isViewer(existing())));
+      allow list: if isSignedIn() && isViewer(resource.data);
+
+      allow create: if isSignedIn() &&
+        isValidId(cameraId) &&
+        isApprovedOperator() &&
+        request.auth.uid == cameraId &&
+        incoming().userId == request.auth.uid &&
+        incoming().keys().hasAll(['userId', 'cctvId', 'name', 'zone', 'locationLabel', 'facing', 'micEnabled', 'viewerUids', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'cctvId', 'name', 'zone', 'locationLabel', 'lat', 'lng', 'localIp', 'startedAtLabel', 'facing', 'micEnabled', 'viewerUids', 'createdAt', 'updatedAt']) &&
+        isValidLiveCamera(incoming());
+
+      allow update: if isSignedIn() &&
+        isValidId(cameraId) &&
+        isApprovedOperator() &&
+        isValidLiveCamera(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['viewerUids', 'updatedAt'])) ||
+          (request.auth.uid == existing().userId && incoming().diff(existing()).affectedKeys().hasOnly(['locationLabel', 'lat', 'lng', 'localIp', 'facing', 'micEnabled', 'viewerUids', 'updatedAt']))
+        );
+
+      allow delete: if isSignedIn() && isValidId(cameraId) && (request.auth.uid == existing().userId || isAdmin());
+    }
+
+    match /ip_cameras/{cameraId} {
+      allow get: if isSignedIn() && isValidId(cameraId) && (isAdmin() || (isApprovedOperator() && isViewer(existing())));
+      allow list: if isSignedIn() && isViewer(resource.data);
+
+      allow create: if isAdmin() &&
+        isValidId(cameraId) &&
+        incoming().userId == request.auth.uid &&
+        incoming().keys().hasAll(['userId', 'name', 'ipAddress', 'zone', 'streamUrl', 'streamType', 'subnet', 'addedBy', 'viewerUids', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'name', 'ipAddress', 'zone', 'streamUrl', 'streamType', 'subnet', 'addedBy', 'viewerUids', 'createdAt', 'updatedAt']) &&
+        isValidIpCamera(incoming());
+
+      allow update: if isAdmin() &&
+        isValidId(cameraId) &&
+        isValidIpCamera(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'ipAddress', 'zone', 'streamUrl', 'streamType', 'subnet', 'viewerUids', 'updatedAt']);
+
+      allow delete: if isAdmin() && isValidId(cameraId);
+    }
+
+    match /incidents/{incidentId} {
+      allow get: if isSignedIn() && isValidId(incidentId) && (isAdmin() || (isApprovedOperator() && isViewer(existing())));
+      allow list: if isSignedIn() && isViewer(resource.data);
+
+      allow create: if isSignedIn() &&
+        isValidId(incidentId) &&
+        isApprovedOperator() &&
+        incoming().userId == request.auth.uid &&
+        incoming().keys().hasAll(['userId', 'type', 'severity', 'description', 'reportedBy', 'zone', 'timestampLabel', 'viewerUids', 'createdAt']) &&
+        incoming().keys().hasOnly(['userId', 'type', 'severity', 'description', 'reportedBy', 'zone', 'timestampLabel', 'viewerUids', 'createdAt']) &&
+        isValidIncident(incoming());
+
+      allow update: if isAdmin() &&
+        isValidId(incidentId) &&
+        isValidIncident(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['viewerUids']);
+
+      allow delete: if isAdmin() && isValidId(incidentId);
+    }
+
+    match /alerts/{alertId} {
+      allow get: if isSignedIn() && isValidId(alertId) && (isAdmin() || (isApprovedOperator() && isViewer(existing())));
+      allow list: if isSignedIn() && isViewer(resource.data);
+
+      allow create: if isSignedIn() &&
+        isValidId(alertId) &&
+        isApprovedOperator() &&
+        incoming().userId == request.auth.uid &&
+        incoming().keys().hasAll(['userId', 'title', 'body', 'zone', 'drill', 'activeAlert', 'timestampLabel', 'viewerUids', 'createdAt']) &&
+        incoming().keys().hasOnly(['userId', 'title', 'body', 'zone', 'drill', 'activeAlert', 'timestampLabel', 'viewerUids', 'createdAt']) &&
+        isValidAlert(incoming()) &&
+        (isAdmin() || incoming().drill == false);
+
+      allow update: if isAdmin() &&
+        isValidId(alertId) &&
+        isValidAlert(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['activeAlert', 'viewerUids']);
+
+      allow delete: if isAdmin() && isValidId(alertId);
+    }
+
+    match /broadcasts/{broadcastId} {
+      allow get: if isSignedIn() && isValidId(broadcastId) && (isAdmin() || (isApprovedOperator() && isViewer(existing())));
+      allow list: if isSignedIn() && isViewer(resource.data);
+
+      allow create: if isAdmin() &&
+        isValidId(broadcastId) &&
+        incoming().userId == request.auth.uid &&
+        incoming().keys().hasAll(['userId', 'message', 'sentBy', 'timestampLabel', 'viewerUids', 'createdAt']) &&
+        incoming().keys().hasOnly(['userId', 'message', 'sentBy', 'timestampLabel', 'viewerUids', 'createdAt']) &&
+        isValidBroadcast(incoming());
+
+      allow update: if isAdmin() &&
+        isValidId(broadcastId) &&
+        isValidBroadcast(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['viewerUids']);
+
+      allow delete: if isAdmin() && isValidId(broadcastId);
+    }
+
+    match /guests/{guestId} {
+      allow get: if isSignedIn() && isValidId(guestId) && (isAdmin() || (isApprovedOperator() && isViewer(existing())));
+      allow list: if isSignedIn() && isViewer(resource.data);
+
+      allow create: if isSignedIn() &&
+        isValidId(guestId) &&
+        isApprovedOperator() &&
+        incoming().userId == request.auth.uid &&
+        incoming().keys().hasAll(['userId', 'guestName', 'guestPhone', 'purpose', 'checkedInBy', 'zone', 'timestampLabel', 'viewerUids', 'createdAt']) &&
+        incoming().keys().hasOnly(['userId', 'guestName', 'guestPhone', 'purpose', 'checkedInBy', 'zone', 'timestampLabel', 'viewerUids', 'createdAt']) &&
+        isValidGuest(incoming());
+
+      allow update: if isAdmin() &&
+        isValidId(guestId) &&
+        isValidGuest(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['viewerUids']);
+
+      allow delete: if isAdmin() && isValidId(guestId);
+    }
+
+    match /fuels/{fuelId} {
+      allow get: if isSignedIn() && isValidId(fuelId) && (isAdmin() || (isApprovedOperator() && isViewer(existing())));
+      allow list: if isSignedIn() && isViewer(resource.data);
+
+      allow create: if isSignedIn() &&
+        isValidId(fuelId) &&
+        isApprovedOperator() &&
+        incoming().userId == request.auth.uid &&
+        incoming().keys().hasAll(['userId', 'litres', 'costUgx', 'vehicle', 'loggedBy', 'timestampLabel', 'viewerUids', 'createdAt']) &&
+        incoming().keys().hasOnly(['userId', 'litres', 'costUgx', 'vehicle', 'loggedBy', 'timestampLabel', 'viewerUids', 'createdAt']) &&
+        isValidFuel(incoming());
+
+      allow update: if isAdmin() &&
+        isValidId(fuelId) &&
+        isValidFuel(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['viewerUids']);
+
+      allow delete: if isAdmin() && isValidId(fuelId);
+    }
+
+    match /trails/{trailId} {
+      allow get: if isSignedIn() && isValidId(trailId) && (isAdmin() || (isApprovedOperator() && isViewer(existing())));
+      allow list: if isSignedIn() && isViewer(resource.data);
+
+      allow create: if isSignedIn() &&
+        isValidId(trailId) &&
+        isApprovedOperator() &&
+        incoming().userId == request.auth.uid &&
+        incoming().keys().hasAll(['userId', 'operatorName', 'lat', 'lng', 'timestampLabel', 'viewerUids', 'createdAt']) &&
+        incoming().keys().hasOnly(['userId', 'operatorName', 'lat', 'lng', 'timestampLabel', 'viewerUids', 'createdAt']) &&
+        isValidTrail(incoming());
+
+      allow update: if isAdmin() &&
+        isValidId(trailId) &&
+        isValidTrail(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['viewerUids']);
+
+      allow delete: if isAdmin() && isValidId(trailId);
+    }
+
+    match /audit/{auditId} {
+      allow get: if isSignedIn() && isValidId(auditId) && isAdmin();
+      allow list: if isSignedIn() && isViewer(resource.data);
+
+      allow create: if isSignedIn() &&
+        isValidId(auditId) &&
+        incoming().userId == request.auth.uid &&
+        incoming().keys().hasAll(['userId', 'action', 'detail', 'actor', 'timestampLabel', 'viewerUids', 'createdAt']) &&
+        incoming().keys().hasOnly(['userId', 'action', 'detail', 'actor', 'timestampLabel', 'viewerUids', 'createdAt']) &&
+        isValidAudit(incoming());
+
+      allow update: if isAdmin() &&
+        isValidId(auditId) &&
+        isValidAudit(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['viewerUids']);
+
+      allow delete: if false;
+    }
+  }
+}

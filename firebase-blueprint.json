@@ -1,0 +1,259 @@
+{
+  "entities": {
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Authorized Commander UID registry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the Commander." },
+        "grantedBy": { "type": "string", "description": "UID or email that granted access." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["userId", "grantedBy", "createdAt"]
+    },
+    "OperatorProfile": {
+      "title": "OperatorProfile",
+      "description": "Registered operator identity, verification status, and PII isolated from general roster.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "phone": { "type": "string" },
+        "nin": { "type": "string" },
+        "zone": { "type": "string", "enum": ["Bamunanika", "Katabi", "Entebbe", "Other"] },
+        "requestedRole": { "type": "string", "enum": ["Guard", "Resident", "Leader", "Commander"] },
+        "role": { "type": "string", "enum": ["Guard", "Resident", "Leader", "Commander"] },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED"] },
+        "activationCode": { "type": "string" },
+        "rejectionReason": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "phone", "nin", "zone", "requestedRole", "role", "status", "createdAt", "updatedAt"]
+    },
+    "UnitStatus": {
+      "title": "UnitStatus",
+      "description": "Public operational telemetry for Personnel Tracking and Live Map without PII.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "initials": { "type": "string" },
+        "zone": { "type": "string" },
+        "role": { "type": "string" },
+        "status": { "type": "string", "enum": ["APPROVED", "PATROL", "OFFLINE"] },
+        "lastLat": { "type": "number" },
+        "lastLng": { "type": "number" },
+        "lastSeenLabel": { "type": "string" },
+        "cctvLive": { "type": "boolean" },
+        "cctvId": { "type": "string" },
+        "viewerUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "initials", "zone", "role", "status", "cctvLive", "viewerUids", "createdAt", "updatedAt"]
+    },
+    "LiveCamera": {
+      "title": "LiveCamera",
+      "description": "Active mobile phone CCTV broadcast metadata and proximity coordinates.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "cctvId": { "type": "string" },
+        "name": { "type": "string" },
+        "zone": { "type": "string" },
+        "locationLabel": { "type": "string" },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "localIp": { "type": "string" },
+        "startedAtLabel": { "type": "string" },
+        "facing": { "type": "string", "enum": ["environment", "user"] },
+        "micEnabled": { "type": "boolean" },
+        "viewerUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "cctvId", "name", "zone", "locationLabel", "facing", "micEnabled", "viewerUids", "createdAt", "updatedAt"]
+    },
+    "IpCamera": {
+      "title": "IpCamera",
+      "description": "Commander-configured WiFi or LAN IP camera stream.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "ipAddress": { "type": "string" },
+        "zone": { "type": "string" },
+        "streamUrl": { "type": "string" },
+        "streamType": { "type": "string", "enum": ["mjpeg", "hls", "image"] },
+        "subnet": { "type": "string" },
+        "addedBy": { "type": "string" },
+        "viewerUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "ipAddress", "zone", "streamUrl", "streamType", "subnet", "addedBy", "viewerUids", "createdAt", "updatedAt"]
+    },
+    "IncidentReport": {
+      "title": "IncidentReport",
+      "description": "Synced security incident report.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "type": { "type": "string" },
+        "severity": { "type": "string" },
+        "description": { "type": "string" },
+        "reportedBy": { "type": "string" },
+        "zone": { "type": "string" },
+        "timestampLabel": { "type": "string" },
+        "viewerUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "type", "severity", "description", "reportedBy", "zone", "timestampLabel", "viewerUids", "createdAt"]
+    },
+    "SosAlert": {
+      "title": "SosAlert",
+      "description": "SOS emergency or training drill alert.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "zone": { "type": "string" },
+        "drill": { "type": "boolean" },
+        "activeAlert": { "type": "boolean" },
+        "timestampLabel": { "type": "string" },
+        "viewerUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "body", "zone", "drill", "activeAlert", "timestampLabel", "viewerUids", "createdAt"]
+    },
+    "CommanderBroadcast": {
+      "title": "CommanderBroadcast",
+      "description": "Command-wide radio/text announcement.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "message": { "type": "string" },
+        "sentBy": { "type": "string" },
+        "timestampLabel": { "type": "string" },
+        "viewerUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "message", "sentBy", "timestampLabel", "viewerUids", "createdAt"]
+    },
+    "GuestEntry": {
+      "title": "GuestEntry",
+      "description": "Gate visitor check-in log.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "guestName": { "type": "string" },
+        "guestPhone": { "type": "string" },
+        "purpose": { "type": "string" },
+        "checkedInBy": { "type": "string" },
+        "zone": { "type": "string" },
+        "timestampLabel": { "type": "string" },
+        "viewerUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "guestName", "guestPhone", "purpose", "checkedInBy", "zone", "timestampLabel", "viewerUids", "createdAt"]
+    },
+    "FuelEntry": {
+      "title": "FuelEntry",
+      "description": "Patrol vehicle and generator fuel consumption entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "litres": { "type": "number" },
+        "costUgx": { "type": "integer" },
+        "vehicle": { "type": "string" },
+        "loggedBy": { "type": "string" },
+        "timestampLabel": { "type": "string" },
+        "viewerUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "litres", "costUgx", "vehicle", "loggedBy", "timestampLabel", "viewerUids", "createdAt"]
+    },
+    "TrailPoint": {
+      "title": "TrailPoint",
+      "description": "GPS patrol breadcrumb point for Live Map.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "operatorName": { "type": "string" },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "timestampLabel": { "type": "string" },
+        "viewerUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "operatorName", "lat", "lng", "timestampLabel", "viewerUids", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable security operations audit log entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "action": { "type": "string" },
+        "detail": { "type": "string" },
+        "actor": { "type": "string" },
+        "timestampLabel": { "type": "string" },
+        "viewerUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "action", "detail", "actor", "timestampLabel", "viewerUids", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Commander privilege documents."
+    },
+    "/operators/{userId}": {
+      "schema": { "$ref": "#/entities/OperatorProfile" },
+      "description": "Operator registration, PII, and approval status."
+    },
+    "/unit_statuses/{userId}": {
+      "schema": { "$ref": "#/entities/UnitStatus" },
+      "description": "Live personnel tracking and map marker state."
+    },
+    "/live_cameras/{cameraId}": {
+      "schema": { "$ref": "#/entities/LiveCamera" },
+      "description": "Live mobile phone CCTV stream registrations."
+    },
+    "/ip_cameras/{cameraId}": {
+      "schema": { "$ref": "#/entities/IpCamera" },
+      "description": "Real WiFi/LAN IP camera streams."
+    },
+    "/incidents/{incidentId}": {
+      "schema": { "$ref": "#/entities/IncidentReport" },
+      "description": "Synced security incident reports."
+    },
+    "/alerts/{alertId}": {
+      "schema": { "$ref": "#/entities/SosAlert" },
+      "description": "Active SOS alerts and drills."
+    },
+    "/broadcasts/{broadcastId}": {
+      "schema": { "$ref": "#/entities/CommanderBroadcast" },
+      "description": "Commander broadcasts to all units."
+    },
+    "/guests/{guestId}": {
+      "schema": { "$ref": "#/entities/GuestEntry" },
+      "description": "Gate guest check-in records."
+    },
+    "/fuels/{fuelId}": {
+      "schema": { "$ref": "#/entities/FuelEntry" },
+      "description": "Vehicle and generator fuel log."
+    },
+    "/trails/{trailId}": {
+      "schema": { "$ref": "#/entities/TrailPoint" },
+      "description": "Operator GPS movement trail breadcrumbs."
+    },
+    "/audit/{auditId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Security audit trail."
+    }
+  }
+}
